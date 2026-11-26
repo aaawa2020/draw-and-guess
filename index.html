@@ -1,0 +1,5334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>画猜兄弟 · 在线你画我猜</title>
+  <style>
+:root {
+  --bg: #F7F3EB;
+  --surface: #FFFFFF;
+  --surface-soft: #FBF8F3;
+  --border: #E7DFD3;
+  --text: #1F2430;
+  --text-muted: #6C7484;
+  --primary: #FF6B4A;
+  --primary-hover: #F25735;
+  --secondary: #3B6DFF;
+  --secondary-hover: #2958E8;
+  --success: #10B981;
+  --warning: #F59E0B;
+  --danger: #EF4444;
+  --shadow-sm: 0 2px 6px rgba(31, 36, 48, 0.05);
+  --shadow-md: 0 10px 28px rgba(31, 36, 48, 0.07), 0 2px 6px rgba(31, 36, 48, 0.04);
+  --radius: 18px;
+  --radius-sm: 12px;
+  --font: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font);
+  color: var(--text);
+  background-color: var(--bg);
+  background-image: radial-gradient(#DED5C6 1.2px, transparent 1.2px);
+  background-size: 20px 20px;
+  min-height: 100vh;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.view {
+  display: none;
+  padding: 20px 16px 40px;
+}
+
+.view.active {
+  display: block;
+}
+
+.card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  padding: 20px;
+}
+
+.card-title {
+  margin: 0 0 12px;
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.card-subtitle {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.card-row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.muted-text {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+input[type="text"],
+textarea {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 11px 14px;
+  font-family: inherit;
+  font-size: 0.96rem;
+  color: var(--text);
+  background: var(--surface-soft);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input[type="text"]:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--secondary);
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(59, 109, 255, 0.12);
+}
+
+/* Buttons */
+.btn {
+  border: none;
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 16px;
+  font-size: 0.94rem;
+  transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-lg {
+  padding: 13px 20px;
+  font-size: 1rem;
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.84rem;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: #FFFFFF;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.btn-secondary {
+  background: var(--secondary);
+  color: #FFFFFF;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background: var(--secondary-hover);
+}
+
+.btn-ghost {
+  background: var(--surface-soft);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: #EFE9DF;
+}
+
+.btn-outline-danger {
+  background: transparent;
+  border: 1.5px solid #FECACA;
+  color: var(--danger);
+}
+
+.btn-outline-danger:hover:not(:disabled) {
+  background: #FEF2F2;
+}
+
+/* Connection Pill & Toasts */
+.conn-pill {
+  position: fixed;
+  top: 10px;
+  right: 14px;
+  z-index: 90;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.conn-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--warning);
+}
+
+.conn-online .conn-dot {
+  background: var(--success);
+}
+
+.conn-offline .conn-dot {
+  background: var(--danger);
+}
+
+.toast-container {
+  position: fixed;
+  top: 52px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  background: #1F2430;
+  color: #FFFFFF;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  animation: toastIn 0.2s ease;
+}
+
+.toast.toast-warn {
+  background: #D97706;
+}
+
+.toast.toast-success {
+  background: #059669;
+}
+
+@keyframes toastIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==================== HOME VIEW ==================== */
+.home-shell {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.hero-header {
+  text-align: center;
+  margin: 12px 0 26px;
+}
+
+.hero-badge {
+  display: inline-block;
+  background: #FFF1EC;
+  color: var(--primary);
+  border: 1.5px solid #FFD4C8;
+  padding: 5px 14px;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  margin-bottom: 10px;
+}
+
+.hero-title {
+  margin: 0;
+  font-size: clamp(2.1rem, 4vw, 3rem);
+  font-weight: 900;
+  letter-spacing: -0.02em;
+}
+
+.hero-subtitle {
+  margin: 8px auto 0;
+  max-width: 560px;
+  color: var(--text-muted);
+  font-size: 1rem;
+}
+
+.home-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.08fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.profile-preview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.profile-input-wrap {
+  flex: 1;
+}
+
+.avatar-circle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.avatar-lg {
+  width: 66px;
+  height: 66px;
+  font-size: 2rem;
+}
+
+.avatar-md {
+  width: 44px;
+  height: 44px;
+  font-size: 1.35rem;
+}
+
+.avatar-sm {
+  width: 34px;
+  height: 34px;
+  font-size: 1.05rem;
+}
+
+.picker-block {
+  margin-top: 14px;
+}
+
+.avatar-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+
+.avatar-opt {
+  aspect-ratio: 1;
+  border-radius: 12px;
+  border: 2px solid var(--border);
+  background: var(--surface-soft);
+  font-size: 1.45rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s ease, border-color 0.15s ease;
+}
+
+.avatar-opt:hover {
+  transform: scale(1.06);
+}
+
+.avatar-opt.selected {
+  border-color: var(--primary);
+  background: #FFF1EC;
+}
+
+.color-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.color-dot {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 3px solid #FFFFFF;
+  box-shadow: 0 0 0 1.5px var(--border);
+  cursor: pointer;
+  transition: transform 0.12s ease;
+}
+
+.color-dot.selected {
+  transform: scale(1.16);
+  box-shadow: 0 0 0 2.5px var(--text);
+}
+
+.home-actions-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.action-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.action-card-head .card-title {
+  margin-bottom: 2px;
+}
+
+.action-emoji {
+  font-size: 1.9rem;
+}
+
+.inline-options {
+  margin-bottom: 12px;
+}
+
+.join-row {
+  display: flex;
+  gap: 10px;
+}
+
+.join-row input {
+  text-transform: uppercase;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+}
+
+.public-rooms-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 210px;
+  overflow-y: auto;
+}
+
+.public-room-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface-soft);
+}
+
+.public-room-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.empty-hint {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 14px;
+  font-size: 0.9rem;
+}
+
+.tips-card {
+  margin-top: 20px;
+  padding: 14px 20px;
+}
+
+.tips-summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+.tips-body {
+  margin-top: 12px;
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.code-box {
+  background: #1F2430;
+  color: #F8FAFC;
+  padding: 10px 14px;
+  border-radius: 10px;
+  overflow-x: auto;
+  font-family: Consolas, monospace;
+}
+
+.toggle-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  user-select: none;
+}
+
+.toggle-chip.small {
+  font-size: 0.82rem;
+}
+
+/* ==================== LOBBY VIEW ==================== */
+.lobby-shell {
+  max-width: 1020px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.lobby-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+}
+
+.lobby-room-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.room-code-badge {
+  font-size: 1.4rem;
+  letter-spacing: 0.14em;
+  background: #FFF1EC;
+  color: var(--primary);
+  border: 1.5px dashed #FFA68F;
+  padding: 4px 12px;
+  border-radius: 10px;
+}
+
+.lobby-top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lobby-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 18px;
+  align-items: start;
+}
+
+.badge-tip {
+  background: #FEF3C7;
+  color: #B45309;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.badge-tip.ready {
+  background: #D1FAE5;
+  color: #047857;
+}
+
+.lobby-players-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.lobby-player-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--border);
+  background: var(--surface-soft);
+}
+
+.lobby-player-card.offline {
+  opacity: 0.5;
+}
+
+.lobby-player-meta {
+  min-width: 0;
+}
+
+.lobby-player-name {
+  font-weight: 700;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lobby-player-tag {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.role-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--secondary);
+  background: #EEF2FF;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.setting-group {
+  margin-bottom: 16px;
+}
+
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.seg-btn {
+  flex: 1;
+  min-width: 58px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-soft);
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.seg-btn.active {
+  background: var(--secondary);
+  color: #FFFFFF;
+  border-color: var(--secondary);
+}
+
+.seg-btn:disabled {
+  cursor: default;
+  opacity: 0.78;
+}
+
+.category-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.cat-pill {
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-soft);
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cat-pill.active {
+  background: #FFF1EC;
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.cat-pill:disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+
+.guest-wait-text {
+  text-align: center;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin: 10px 0 0;
+}
+
+/* ==================== GAME STAGE VIEW ==================== */
+.game-shell {
+  max-width: 1360px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.game-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px;
+}
+
+.topbar-left,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.round-pill {
+  background: #EEF2FF;
+  color: var(--secondary);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.88rem;
+}
+
+.timer-pill {
+  background: #F3EFE7;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 0.94rem;
+}
+
+.timer-pill.urgent {
+  background: #FEE2E2;
+  color: var(--danger);
+  animation: pulseUrgent 0.8s infinite;
+}
+
+@keyframes pulseUrgent {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.06); }
+}
+
+.mini-code {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: var(--text-muted);
+  letter-spacing: 0.08em;
+}
+
+.topbar-center {
+  text-align: center;
+  flex: 1;
+}
+
+.word-cat-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.word-display {
+  font-size: 1.38rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  color: var(--text);
+}
+
+.game-stage {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr) 310px;
+  gap: 14px;
+  align-items: start;
+}
+
+.panel-title {
+  margin: 0 0 10px;
+  font-size: 0.98rem;
+  font-weight: 800;
+}
+
+.stage-players {
+  padding: 14px;
+}
+
+.game-players-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.game-player-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-soft);
+}
+
+.game-player-row.is-drawer {
+  border-color: var(--secondary);
+  background: #EEF2FF;
+}
+
+.game-player-row.is-guessed {
+  border-color: #A7F3D0;
+  background: #ECFDF5;
+}
+
+.game-player-row.offline {
+  opacity: 0.5;
+}
+
+.gp-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.gp-name {
+  font-weight: 700;
+  font-size: 0.88rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gp-score {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.gp-badges {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.92rem;
+}
+
+/* Canvas Area */
+.stage-canvas-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.canvas-wrapper {
+  padding: 10px;
+}
+
+.canvas-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  background: #FFFFFF;
+  border-radius: 12px;
+  border: 1.5px solid var(--border);
+  overflow: hidden;
+  touch-action: none;
+}
+
+.canvas-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+#previewCanvas {
+  pointer-events: none;
+}
+
+.stage-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  background: rgba(31, 36, 48, 0.42);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.overlay-card {
+  background: #FFFFFF;
+  border-radius: 18px;
+  padding: 24px;
+  max-width: 520px;
+  width: 100%;
+  text-align: center;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.2);
+}
+
+.overlay-card.compact {
+  max-width: 360px;
+}
+
+.overlay-card h3 {
+  margin: 0 0 6px;
+  font-size: 1.2rem;
+}
+
+.spinner-emoji {
+  font-size: 2.4rem;
+  margin-bottom: 6px;
+  animation: bounceSpin 1.4s infinite ease-in-out;
+}
+
+@keyframes bounceSpin {
+  0%, 100% { transform: translateY(0) rotate(-4deg); }
+  50% { transform: translateY(-6px) rotate(6deg); }
+}
+
+.word-choices-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.choice-card-btn {
+  border: 2px solid var(--border);
+  background: var(--surface-soft);
+  border-radius: 14px;
+  padding: 14px 10px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.choice-card-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  background: #FFF1EC;
+}
+
+.choice-word {
+  display: block;
+  font-size: 1.12rem;
+  font-weight: 900;
+  color: var(--text);
+}
+
+.choice-cat {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  margin-top: 4px;
+}
+
+.round-end-badge {
+  display: inline-block;
+  background: #EEF2FF;
+  color: var(--secondary);
+  font-weight: 800;
+  font-size: 0.82rem;
+  padding: 4px 12px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.round-end-word-box {
+  background: #FFF1EC;
+  border: 1.5px dashed #FFA68F;
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.reveal-word {
+  display: block;
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: var(--primary);
+  margin-top: 4px;
+}
+
+.round-end-scores {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  max-height: 150px;
+  overflow-y: auto;
+}
+
+.round-score-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 12px;
+  background: var(--surface-soft);
+  border-radius: 10px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.round-score-plus {
+  color: var(--success);
+}
+
+/* Reaction Bubbles */
+.reaction-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 15;
+}
+
+.reaction-bubble {
+  position: absolute;
+  bottom: 18px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  box-shadow: var(--shadow-sm);
+  animation: floatUp 2.2s ease-out forwards;
+}
+
+@keyframes floatUp {
+  0% { opacity: 0; transform: translateY(10px) scale(0.85); }
+  15% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-140px) scale(1.04); }
+}
+
+/* Toolbar */
+.drawer-toolbar {
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.toolbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tool-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.tool-btn {
+  border: 1.5px solid var(--border);
+  background: var(--surface-soft);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tool-btn.active {
+  background: var(--secondary);
+  color: #FFFFFF;
+  border-color: var(--secondary);
+}
+
+.tool-btn.danger:hover {
+  background: #FEF2F2;
+  color: var(--danger);
+  border-color: #FECACA;
+}
+
+.size-btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.size-btn .dot {
+  border-radius: 50%;
+  background: var(--text);
+}
+
+.size-btn.active {
+  border-color: var(--primary);
+  background: #FFF1EC;
+}
+
+.palette-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.palette-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex: 1;
+}
+
+.swatch {
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 2px solid rgba(0, 0, 0, 0.1);
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.swatch.active {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--text);
+}
+
+.custom-color-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.custom-color-wrap input {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.reaction-bar {
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.react-btn {
+  border: 1.5px solid var(--border);
+  background: var(--surface-soft);
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.react-btn:hover {
+  background: #FFF1EC;
+  border-color: var(--primary);
+}
+
+/* Chat Panel */
+.stage-chat {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  height: 540px;
+}
+
+.chat-messages {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding-right: 4px;
+  margin-bottom: 10px;
+}
+
+.chat-msg {
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: var(--surface-soft);
+  font-size: 0.88rem;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.chat-msg.system {
+  background: #F3EFE7;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  text-align: center;
+}
+
+.chat-msg.correct {
+  background: #D1FAE5;
+  color: #065F46;
+  font-weight: 800;
+}
+
+.chat-msg.close {
+  background: #FEF3C7;
+  color: #B45309;
+  font-weight: 800;
+}
+
+.chat-msg.guessed {
+  background: #EEF2FF;
+  color: #3730A3;
+  border-left: 3px solid var(--secondary);
+}
+
+.chat-author {
+  font-weight: 800;
+  margin-right: 4px;
+}
+
+.chat-form {
+  display: flex;
+  gap: 8px;
+}
+
+/* ==================== GAME OVER & GALLERY ==================== */
+.gameover-shell {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.gameover-hero {
+  text-align: center;
+}
+
+.gameover-title {
+  margin: 6px 0 18px;
+  font-size: 1.7rem;
+  font-weight: 900;
+}
+
+.podium-grid {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 14px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.podium-card {
+  width: 170px;
+  padding: 16px 12px;
+  border-radius: 16px;
+  border: 2px solid var(--border);
+  background: var(--surface-soft);
+}
+
+.podium-card.rank-1 {
+  background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%);
+  border-color: #F59E0B;
+  transform: translateY(-8px);
+}
+
+.podium-card.rank-2 {
+  background: linear-gradient(180deg, #F8FAFC 0%, #E2E8F0 100%);
+  border-color: #94A3B8;
+}
+
+.podium-card.rank-3 {
+  background: linear-gradient(180deg, #FFF7ED 0%, #FFEDD5 100%);
+  border-color: #FB923C;
+}
+
+.podium-medal {
+  font-size: 1.8rem;
+}
+
+.podium-name {
+  font-weight: 800;
+  margin-top: 6px;
+}
+
+.podium-score {
+  color: var(--primary);
+  font-weight: 900;
+  margin-top: 2px;
+}
+
+.full-standings {
+  max-width: 460px;
+  margin: 0 auto 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.standing-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: var(--surface-soft);
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+
+.gameover-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 14px;
+}
+
+.gallery-item {
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--surface-soft);
+  display: flex;
+  flex-direction: column;
+}
+
+.gallery-img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  background: #FFFFFF;
+  border-bottom: 1.5px solid var(--border);
+}
+
+.gallery-placeholder {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  background: #FFFFFF;
+  border-bottom: 1.5px solid var(--border);
+  font-size: 0.86rem;
+}
+
+.gallery-meta {
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gallery-word {
+  font-weight: 800;
+  font-size: 0.96rem;
+}
+
+.gallery-artist {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+/* Responsive */
+@media (max-width: 1080px) {
+  .game-stage {
+    grid-template-columns: 1fr;
+  }
+  .stage-players {
+    order: 2;
+  }
+  .stage-canvas-col {
+    order: 1;
+  }
+  .stage-chat {
+    order: 3;
+    height: 320px;
+  }
+  .game-players-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .home-grid,
+  .lobby-grid {
+    grid-template-columns: 1fr;
+  }
+  .game-topbar {
+    flex-wrap: wrap;
+  }
+  .topbar-center {
+    order: 3;
+    flex-basis: 100%;
+    padding-top: 4px;
+    border-top: 1px dashed var(--border);
+  }
+}
+
+</style>
+</head>
+<body>
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <!-- Global Top Connection Pill (subtle) -->
+  <div id="connStatus" class="conn-pill conn-connecting">
+    <span class="conn-dot"></span>
+    <span id="connText">正在连接服务器...</span>
+  </div>
+
+  <!-- ==================== 1. HOME VIEW ==================== -->
+  <main id="viewHome" class="view active">
+    <div class="home-shell">
+      <header class="hero-header">
+        <div class="hero-badge">🎨 双人开黑 · 多人聚会 · 实时同步</div>
+        <h1 class="hero-title">画猜兄弟</h1>
+        <p class="hero-subtitle">叫上你的兄弟，打开链接就能开画！看谁是灵魂画手，谁是猜词之王。</p>
+      </header>
+
+      <div class="home-grid">
+        <!-- Left: Profile & Avatar Card -->
+        <section class="card profile-card">
+          <h2 class="card-title">1. 设置你的角色</h2>
+          <div class="profile-preview">
+            <div id="homeAvatarPreview" class="avatar-circle avatar-lg" style="background-color: #FF6B4A;">🦊</div>
+            <div class="profile-input-wrap">
+              <label for="inputNickname" class="field-label">你的昵称</label>
+              <input id="inputNickname" type="text" maxlength="16" placeholder="比如：大聪明 / 灵魂画手" autocomplete="off" />
+            </div>
+          </div>
+
+          <div class="picker-block">
+            <span class="field-label">选择头像</span>
+            <div id="avatarPicker" class="avatar-grid"></div>
+          </div>
+
+          <div class="picker-block">
+            <span class="field-label">代表色</span>
+            <div id="colorPicker" class="color-dots"></div>
+          </div>
+        </section>
+
+        <!-- Right: Create or Join Room -->
+        <section class="home-actions-col">
+          <div class="card action-card create-card">
+            <div class="action-card-head">
+              <span class="action-emoji">🚀</span>
+              <div>
+                <h2 class="card-title">创建房间</h2>
+                <p class="muted-text">开个新房，把链接或房间号发给兄弟</p>
+              </div>
+            </div>
+            <div class="inline-options">
+              <label class="toggle-chip">
+                <input type="checkbox" id="homePublicToggle" checked />
+                <span>公开显示在房间列表</span>
+              </label>
+            </div>
+            <button id="btnCreateRoom" class="btn btn-primary btn-lg btn-block">创建我的画猜房间</button>
+          </div>
+
+          <div class="card action-card join-card">
+            <div class="action-card-head">
+              <span class="action-emoji">🔑</span>
+              <div>
+                <h2 class="card-title">加入房间</h2>
+                <p class="muted-text">输入兄弟发你的 6 位房间号</p>
+              </div>
+            </div>
+            <div class="join-row">
+              <input id="inputRoomCode" type="text" maxlength="6" placeholder="输入房间号如 A7K9M2" autocomplete="off" />
+              <button id="btnJoinRoom" class="btn btn-secondary btn-lg">加入</button>
+            </div>
+          </div>
+
+          <!-- Open Rooms -->
+          <div class="card open-rooms-card">
+            <div class="card-row-between">
+              <h3 class="card-subtitle">🌐 公开房间列表</h3>
+              <button id="btnRefreshRooms" class="btn btn-ghost btn-sm">刷新</button>
+            </div>
+            <div id="publicRoomsList" class="public-rooms-list">
+              <div class="empty-hint">暂无公开房间，快创建一个吧！</div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Remote Play Tips -->
+      <section class="card tips-card">
+        <details>
+          <summary class="tips-summary">📡 如何和异地兄弟在线联机？（点击展开说明）</summary>
+          <div class="tips-body">
+            <p><strong>1. 同一个 Wi-Fi（局域网）：</strong>查看启动服务器时终端打印的 <code>http://192.168.x.x:3000</code> 地址，发给兄弟用手机或电脑打开即可。</p>
+            <p><strong>2. 不在一起（异地公网联机）：</strong>在本机另开一个终端运行一行命令，瞬间生成公网加密链接发给兄弟：</p>
+            <pre class="code-box">cloudflared tunnel --url http://localhost:3000</pre>
+            <p class="muted-text">（也可以把本项目一键免费部署到 Render / Zeabur / Railway，获得永久网址。）</p>
+          </div>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <!-- ==================== 2. LOBBY VIEW ==================== -->
+  <main id="viewLobby" class="view">
+    <div class="lobby-shell">
+      <header class="lobby-topbar card">
+        <div class="lobby-room-id">
+          <span class="muted-text">房间号</span>
+          <strong id="lobbyRoomCode" class="room-code-badge">------</strong>
+          <button id="btnCopyCode" class="btn btn-ghost btn-sm">复制房间号</button>
+          <button id="btnCopyInvite" class="btn btn-secondary btn-sm">🔗 复制邀请链接</button>
+        </div>
+        <div class="lobby-top-actions">
+          <button id="btnLobbyMute" class="btn btn-ghost btn-sm" title="声音开关">🔊 音效开</button>
+          <button id="btnLeaveLobby" class="btn btn-outline-danger btn-sm">离开房间</button>
+        </div>
+      </header>
+
+      <div class="lobby-grid">
+        <!-- Players Panel -->
+        <section class="card lobby-players-card">
+          <div class="card-row-between">
+            <h2 class="card-title">房间玩家 (<span id="lobbyPlayerCount">1</span>/12)</h2>
+            <span id="lobbyMinHint" class="badge-tip">再邀请 1 位好友即可开玩！</span>
+          </div>
+          <div id="lobbyPlayersGrid" class="lobby-players-grid"></div>
+        </section>
+
+        <!-- Settings Panel -->
+        <section class="card lobby-settings-card">
+          <div class="card-row-between">
+            <h2 class="card-title">对局设置</h2>
+            <span id="settingsRoleBadge" class="role-badge">仅房主可调整</span>
+          </div>
+
+          <div class="setting-group">
+            <label class="field-label" for="settingRounds">游戏轮数（每人每轮画 1 次）</label>
+            <div class="segmented" id="settingRoundsGroup">
+              <button type="button" class="seg-btn" data-rounds="2">2 轮</button>
+              <button type="button" class="seg-btn active" data-rounds="3">3 轮</button>
+              <button type="button" class="seg-btn" data-rounds="5">5 轮</button>
+              <button type="button" class="seg-btn" data-rounds="8">8 轮</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="field-label">每回合画画时间</label>
+            <div class="segmented" id="settingTimeGroup">
+              <button type="button" class="seg-btn" data-time="45">45秒</button>
+              <button type="button" class="seg-btn" data-time="60">60秒</button>
+              <button type="button" class="seg-btn active" data-time="75">75秒</button>
+              <button type="button" class="seg-btn" data-time="90">90秒</button>
+              <button type="button" class="seg-btn" data-time="120">120秒</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="field-label">词库主题</label>
+            <div id="settingCategories" class="category-pills"></div>
+          </div>
+
+          <div class="setting-group">
+            <div class="card-row-between">
+              <label class="field-label" for="settingCustomWords">自定义词库（逗号或换行分隔）</label>
+              <label class="toggle-chip small">
+                <input type="checkbox" id="settingCustomOnly" />
+                <span>仅用自定义词</span>
+              </label>
+            </div>
+            <textarea id="settingCustomWords" rows="3" placeholder="加入你们兄弟之间的专属梗，比如：通宵吃鸡, 广场舞, 辣条..."></textarea>
+          </div>
+
+          <div class="setting-group">
+            <label class="toggle-chip">
+              <input type="checkbox" id="settingPublic" checked />
+              <span>公开房间（允许大厅列表可见）</span>
+            </label>
+          </div>
+
+          <button id="btnStartGame" class="btn btn-primary btn-lg btn-block" disabled>开始游戏</button>
+          <p id="guestWaitText" class="guest-wait-text hidden">等待房主点击开始游戏...</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 3. GAME STAGE VIEW ==================== -->
+  <main id="viewGame" class="view">
+    <div class="game-shell">
+      <!-- Top Status Bar -->
+      <header class="game-topbar card">
+        <div class="topbar-left">
+          <span id="gameRoundPill" class="round-pill">第 1/3 轮</span>
+          <div id="gameTimerPill" class="timer-pill">⏱ <span id="gameTimerVal">--</span>s</div>
+          <span id="gameRoomBadge" class="mini-code">------</span>
+        </div>
+
+        <div class="topbar-center">
+          <div id="wordCategoryTag" class="word-cat-tag">准备中</div>
+          <div id="wordDisplay" class="word-display">等待开局</div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="btnGameInvite" class="btn btn-ghost btn-sm" title="复制邀请链接">🔗 邀请</button>
+          <button id="btnGameMute" class="btn btn-ghost btn-sm" title="声音开关">🔊</button>
+          <button id="btnLeaveGame" class="btn btn-outline-danger btn-sm">退出</button>
+        </div>
+      </header>
+
+      <!-- 3-Column Stage -->
+      <div class="game-stage">
+        <!-- Left: Live Leaderboard -->
+        <aside class="card stage-players">
+          <h3 class="panel-title">🏆 实时积分榜</h3>
+          <div id="gamePlayersList" class="game-players-list"></div>
+        </aside>
+
+        <!-- Center: Canvas & Tools -->
+        <section class="stage-canvas-col">
+          <div class="canvas-wrapper card">
+            <div id="canvasStage" class="canvas-stage">
+              <canvas id="mainCanvas" width="960" height="640"></canvas>
+              <canvas id="previewCanvas" width="960" height="640"></canvas>
+
+              <!-- Floating Reaction Bubbles -->
+              <div id="reactionOverlay" class="reaction-overlay" aria-hidden="true"></div>
+
+              <!-- Word Choice Overlay -->
+              <div id="overlayWordChoice" class="stage-overlay hidden">
+                <div class="overlay-card">
+                  <h3 id="choiceOverlayTitle">轮到你画啦！请选一个词</h3>
+                  <p id="choiceCountdownText" class="muted-text">请在 15 秒内选择</p>
+                  <div id="wordChoicesList" class="word-choices-grid"></div>
+                </div>
+              </div>
+
+              <!-- Waiting For Drawer Choice Overlay -->
+              <div id="overlayWaitingChoice" class="stage-overlay hidden">
+                <div class="overlay-card compact">
+                  <div class="spinner-emoji">🎨</div>
+                  <h3 id="waitingDrawerText">等待画手选题中...</h3>
+                  <p class="muted-text">准备好猜词抢分！</p>
+                </div>
+              </div>
+
+              <!-- Round End Overlay -->
+              <div id="overlayRoundEnd" class="stage-overlay hidden">
+                <div class="overlay-card">
+                  <div id="roundEndReason" class="round-end-badge">本轮揭晓</div>
+                  <div class="round-end-word-box">
+                    <span class="muted-text">正确答案是</span>
+                    <strong id="roundEndWord" class="reveal-word">----</strong>
+                  </div>
+                  <div id="roundEndScores" class="round-end-scores"></div>
+                  <p id="roundEndNextHint" class="muted-text">即将进入下一轮...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Drawer Toolbar -->
+          <div id="drawerToolbar" class="card drawer-toolbar hidden">
+            <div class="toolbar-row">
+              <div class="tool-group" aria-label="绘画工具">
+                <button class="tool-btn active" data-tool="brush" title="画笔 (B)">✏️ 画笔</button>
+                <button class="tool-btn" data-tool="eraser" title="橡皮擦 (E)">🧽 橡皮</button>
+                <button class="tool-btn" data-tool="fill" title="油漆桶 (F)">🪣 填充</button>
+                <button class="tool-btn" data-tool="line" title="直线">📏 直线</button>
+                <button class="tool-btn" data-tool="rect" title="矩形">⬜ 矩形</button>
+                <button class="tool-btn" data-tool="circle" title="圆形">⭕ 圆形</button>
+              </div>
+
+              <div class="tool-group size-group" aria-label="笔刷粗细">
+                <button class="size-btn" data-size="3" title="极细"><span class="dot" style="width:4px;height:4px;"></span></button>
+                <button class="size-btn active" data-size="6" title="细"><span class="dot" style="width:7px;height:7px;"></span></button>
+                <button class="size-btn" data-size="12" title="中"><span class="dot" style="width:11px;height:11px;"></span></button>
+                <button class="size-btn" data-size="22" title="粗"><span class="dot" style="width:16px;height:16px;"></span></button>
+                <button class="size-btn" data-size="36" title="特粗"><span class="dot" style="width:21px;height:21px;"></span></button>
+              </div>
+
+              <div class="tool-group action-group">
+                <button id="btnUndo" class="tool-btn" title="撤销 (Ctrl+Z)">↩️ 撤销</button>
+                <button id="btnClear" class="tool-btn danger" title="清空画布">🗑️ 清空</button>
+              </div>
+            </div>
+
+            <div class="palette-row">
+              <div id="paletteSwatches" class="palette-swatches"></div>
+              <label class="custom-color-wrap" title="自定义颜色">
+                <input type="color" id="inputCustomColor" value="#1E293B" />
+                <span>🎨</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Guesser Reaction Bar -->
+          <div id="guesserReactionBar" class="card reaction-bar hidden">
+            <span class="muted-text">快捷互动：</span>
+            <button class="react-btn" data-react="clap">👏 灵魂画手</button>
+            <button class="react-btn" data-react="laugh">😂 笑死</button>
+            <button class="react-btn" data-react="what">❓ 啥玩意</button>
+            <button class="react-btn" data-react="fire">🔥 懂了</button>
+            <button class="react-btn" data-react="thumb">👍 太强了</button>
+          </div>
+        </section>
+
+        <!-- Right: Chat & Guess Feed -->
+        <aside class="card stage-chat">
+          <h3 class="panel-title">💬 猜词 &amp; 聊天</h3>
+          <div id="chatMessages" class="chat-messages"></div>
+          <form id="chatForm" class="chat-form">
+            <input id="chatInput" type="text" maxlength="120" placeholder="输入你的答案或聊天..." autocomplete="off" />
+            <button type="submit" class="btn btn-primary btn-sm">发送</button>
+          </form>
+        </aside>
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== 4. GAME OVER & GALLERY VIEW ==================== -->
+  <main id="viewGameOver" class="view">
+    <div class="gameover-shell">
+      <header class="card gameover-hero">
+        <div class="hero-badge">🎉 本局圆满结束</div>
+        <h2 class="gameover-title">最终排行榜</h2>
+        <div id="podiumGrid" class="podium-grid"></div>
+        <div id="fullStandings" class="full-standings"></div>
+        <div class="gameover-actions">
+          <button id="btnPlayAgain" class="btn btn-primary btn-lg hidden">🔄 再来一局</button>
+          <span id="waitHostReplay" class="muted-text hidden">等待房主发起下一局...</span>
+          <button id="btnGameOverLeave" class="btn btn-ghost btn-lg">返回首页</button>
+        </div>
+      </header>
+
+      <section class="card gallery-section">
+        <div class="card-row-between">
+          <h3 class="card-title">🖼️ 本局灵魂画作相册</h3>
+          <span class="muted-text">点击每张画作下方按钮可保存 PNG 纪念图</span>
+        </div>
+        <div id="galleryGrid" class="gallery-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.DNGWords = factory();
+  }
+})(typeof self !== 'undefined' ? self : this, function () {
+  const WORD_CATEGORIES = {
+    food: {
+      label: '美食饮料',
+      icon: '🍔',
+      words: [
+        '火锅', '珍珠奶茶', '糖葫芦', '煎饼果子', '小笼包', '臭豆腐', '西瓜', '冰激凌', '烤串', '汉堡',
+        '薯条', '方便面', '披萨', '饺子', '粽子', '月饼', '咖啡', '可乐', '蛋糕', '草莓',
+        '榴莲', '烤鸭', '麻辣烫', '寿司', '鸡蛋灌饼', '豆浆油条', '棒棒糖', '爆米花', '鸡腿', '龙虾',
+        '甜甜圈', '柠檬茶', '菠萝', '香蕉', '葡萄', '樱桃', '玉米', '辣椒', '大蒜', '蘑菇',
+        '荷包蛋', '牛排', '三明治', '关东煮', '臭鳜鱼', '肠粉', '螺蛳粉', '烤红薯', '冰糖雪梨', '曲奇饼干'
+      ]
+    },
+    animals: {
+      label: '动物植物',
+      icon: '🐾',
+      words: [
+        '大熊猫', '企鹅', '霸王龙', '长颈鹿', '柴犬', '章鱼', '仙人掌', '向日葵', '蝴蝶', '螃蟹',
+        '树懒', '刺猬', '袋鼠', '火烈鸟', '猫头鹰', '变色龙', '鲨鱼', '鲸鱼', '海龟', '兔子',
+        '狐狸', '狮子', '大象', '猴子', '孔雀', '考拉', '仓鼠', '蜗牛', '蜜蜂', '蜻蜓',
+        '青蛙', '鳄鱼', '河马', '斑马', '骆驼', '绵羊', '奶牛', '公鸡', '鸭子', '鹦鹉',
+        '独角兽', '玫瑰花', '荷花', '樱花', '圣诞树', '椰子树', '竹子', '含羞草', '猪笼草', '蒲公英'
+      ]
+    },
+    daily: {
+      label: '日常生活',
+      icon: '📱',
+      words: [
+        '充电宝', '外卖骑手', '闹钟', '蓝牙耳机', '雨伞', '扫地机器人', '购物车', '快递箱', '智能手机', '笔记本电脑',
+        '键盘', '鼠标', '眼镜', '牙刷', '吹风机', '洗衣机', '冰箱', '微波炉', '空调', '电风扇',
+        '台灯', '沙发', '枕头', '背包', '运动鞋', '太阳镜', '手表', '相机', '钥匙', '剪刀',
+        '订书机', '胶带', '保温杯', '折叠椅', '行李箱', '红绿灯', '斑马线', '消防栓', '垃圾桶', '电梯',
+        '共享单车', '地铁', '高铁', '飞机', '热气球', '帐篷', '望远镜', '指南针', '放大镜', '存钱罐'
+      ]
+    },
+    idioms: {
+      label: '成语脑洞',
+      icon: '🎬',
+      words: [
+        '画蛇添足', '鸡飞狗跳', '井底之蛙', '狐假虎威', '守株待兔', '对牛弹琴', '盲人摸象', '亡羊补牢', '掩耳盗铃', '刻舟求剑',
+        '鹤立鸡群', '虎头蛇尾', '龙飞凤舞', '马到成功', '羊入虎口', '猴年马月', '狗急跳墙', '猪突豨勇', '兔死狐悲', '鼠目寸光',
+        '鱼目混珠', '鸟语花香', '蛛丝马迹', '螳臂当车', '蜻蜓点水', '破釜沉舟', '卧薪尝胆', '悬梁刺股', '凿壁偷光', '程门立雪',
+        '负荆请罪', '纸上谈兵', '指鹿为马', '望梅止渴', '画饼充饥', '杯弓蛇影', '惊弓之鸟', '草船借箭', '三顾茅庐', '桃园结义',
+        '愚公移山', '精卫填海', '夸父逐日', '嫦娥奔月', '女娲补天', '八仙过海', '铁杵磨针', '塞翁失马', '叶公好龙', '买椟还珠'
+      ]
+    },
+    fun: {
+      label: '运动娱乐',
+      icon: '⚽',
+      words: [
+        '篮球', '足球', '羽毛球', '乒乓球', '滑板', '过山车', '钓鱼', '放风筝', '露营', '打游戏',
+        '吉他', '钢琴', '架子鼓', '街舞', '冲浪', '滑雪', '潜水', '攀岩', '射箭', '拳击',
+        '保龄球', '高尔夫', '跳绳', '呼啦圈', '摩天轮', '旋转木马', '蹦极', '密室逃脱', '剧本杀', '狼人杀',
+        '麻将', '象棋', '围棋', '扑克牌', '魔方', '拼图', '乐高', '抓娃娃机', '扭蛋机', '电影院',
+        '演唱会', 'KTV', '烧烤', '野餐', '温泉', '博物馆', '动物园', '水族馆', '游乐园', '烟花'
+      ]
+    },
+    memes: {
+      label: '兄弟梗挑战',
+      icon: '🌟',
+      words: [
+        '熬夜冠军', '摸鱼', '社恐', '锦鲤', '甩锅', '吃瓜群众', '秃头', '氪金', '躺平', '真香',
+        '干饭人', '破防', '柠檬精', '戏精', '欧皇', '非酋', '舔狗', '工具人', '卷王', '摆烂',
+        '显眼包', '搭子', '电子榨菜', '精神内耗', '绝绝子', '芭比Q了', '栓Q', '尊嘟假嘟', '泰裤辣', '遥遥领先',
+        '退退退', '孤勇者', '科目三', '疯狂星期四', '奶茶续命', '电量焦虑', '拖延症', '选择困难', '社死现场', '塑料兄弟',
+        '带飞', '坑队友', '猪队友', '落地成盒', '五杀', '挂机', '掉线', '蓝屏', '404', '外星人'
+      ]
+    }
+  };
+
+  function getCategoriesMeta() {
+    return Object.entries(WORD_CATEGORIES).map(([key, cat]) => ({
+      key,
+      label: cat.label,
+      icon: cat.icon,
+      count: cat.words.length
+    }));
+  }
+
+  function shuffleArray(arr) {
+    const copy = [...arr];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+
+  function buildWordPool(categories, customWords, customOnly) {
+    const pool = [];
+    const seen = new Set();
+
+    if (Array.isArray(customWords)) {
+      for (const raw of customWords) {
+        const word = String(raw || '').trim();
+        if (word && word.length <= 24 && !seen.has(word)) {
+          seen.add(word);
+          pool.push({ word, categoryLabel: '📝 自定义词库' });
+        }
+      }
+    }
+
+    if (!customOnly || pool.length === 0) {
+      const validKeys = Array.isArray(categories) && categories.length > 0
+        ? categories.filter((k) => Boolean(WORD_CATEGORIES[k]))
+        : Object.keys(WORD_CATEGORIES);
+      const keysToUse = validKeys.length > 0 ? validKeys : Object.keys(WORD_CATEGORIES);
+
+      for (const key of keysToUse) {
+        const cat = WORD_CATEGORIES[key];
+        const categoryLabel = `${cat.icon} ${cat.label}`;
+        for (const word of cat.words) {
+          if (!seen.has(word)) {
+            seen.add(word);
+            pool.push({ word, categoryLabel });
+          }
+        }
+      }
+    }
+
+    return pool;
+  }
+
+  function pickWordChoices(categories, customWords, customOnly, usedWordsSet, count = 3) {
+    const pool = buildWordPool(categories, customWords, customOnly);
+    if (pool.length === 0) {
+      return [{ word: '火锅', categoryLabel: '🍔 美食饮料' }];
+    }
+
+    let available = pool.filter((item) => !usedWordsSet.has(item.word));
+    if (available.length < count) {
+      const unused = shuffleArray(available);
+      const rest = shuffleArray(pool.filter((item) => usedWordsSet.has(item.word)));
+      usedWordsSet.clear();
+      available = [...unused, ...rest];
+    } else {
+      available = shuffleArray(available);
+    }
+
+    return available.slice(0, Math.min(count, available.length));
+  }
+
+  return {
+    WORD_CATEGORIES,
+    getCategoriesMeta,
+    pickWordChoices
+  };
+});
+
+</script>
+  <script>
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    const wordsMod = require('./words-client');
+    module.exports = factory(wordsMod);
+  } else {
+    root.BrowserRoomHost = factory(root.DNGWords).BrowserRoomHost;
+  }
+})(typeof self !== 'undefined' ? self : this, function (DNGWords) {
+  const { WORD_CATEGORIES, pickWordChoices } = DNGWords;
+  const ALL_CATEGORY_KEYS = Object.keys(WORD_CATEGORIES);
+
+  const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const MAX_PLAYERS = 12;
+  const MIN_PLAYERS = 2;
+  const CHOOSING_SECONDS = 15;
+  const ROUND_END_SECONDS = 5;
+  const PRESENCE_STALE_MS = 25000;
+  const DISCONNECT_GRACE_MS = 15000;
+  const REACTION_COOLDOWN_MS = 1000;
+  const MAX_GALLERY_ITEMS = 24;
+  const MAX_SNAPSHOT_BYTES = 450 * 1024;
+
+  const ALLOWED_REACTIONS = {
+    clap: '👏 灵魂画手',
+    laugh: '😂 笑死',
+    what: '❓ 啥玩意',
+    fire: '🔥 懂了',
+    thumb: '👍 太强了'
+  };
+
+  function utf8ByteLength(str) {
+    if (typeof TextEncoder !== 'undefined') {
+      return new TextEncoder().encode(str).length;
+    }
+    return Buffer.byteLength(str, 'utf8');
+  }
+
+  function normalizeGuess(str) {
+    return String(str || '')
+      .trim()
+      .toLowerCase()
+      .replace(/[\s\p{P}\p{S}]+/gu, '');
+  }
+
+  function levenshtein(a, b) {
+    const m = a.length;
+    const n = b.length;
+    if (m === 0) return n;
+    if (n === 0) return m;
+    const dp = new Array(n + 1);
+    for (let j = 0; j <= n; j++) dp[j] = j;
+    for (let i = 1; i <= m; i++) {
+      let prev = dp[0];
+      dp[0] = i;
+      for (let j = 1; j <= n; j++) {
+        const temp = dp[j];
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        dp[j] = Math.min(dp[j] + 1, dp[j - 1] + 1, prev + cost);
+        prev = temp;
+      }
+    }
+    return dp[n];
+  }
+
+  function isCloseGuess(guessNorm, targetNorm) {
+    if (!guessNorm || !targetNorm || guessNorm === targetNorm) return false;
+    if (levenshtein(guessNorm, targetNorm) === 1) return true;
+    const targetChars = [...targetNorm];
+    const guessChars = [...guessNorm];
+    if (targetChars.length >= 3 && Math.abs(guessChars.length - targetChars.length) <= 1) {
+      const remaining = [...guessChars];
+      let matches = 0;
+      for (const ch of targetChars) {
+        const idx = remaining.indexOf(ch);
+        if (idx !== -1) {
+          matches++;
+          remaining.splice(idx, 1);
+        }
+      }
+      if (matches >= targetChars.length - 1) return true;
+    }
+    return false;
+  }
+
+  class BrowserRoomHost {
+    constructor({ emitTo, emitBroadcast }) {
+      this.emitTo = emitTo || (() => {});
+      this.emitBroadcast = emitBroadcast || (() => {});
+      this.room = null;
+      this.presenceTimer = null;
+    }
+
+    generateRoomCode() {
+      let code = '';
+      for (let i = 0; i < 6; i++) {
+        code += CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)];
+      }
+      return code;
+    }
+
+    sanitizeSettings(raw = {}, prev = null) {
+      const base = prev || {
+        rounds: 3,
+        drawTime: 75,
+        categories: [...ALL_CATEGORY_KEYS],
+        customWords: [],
+        customOnly: false,
+        isPublic: false
+      };
+      const allowedRounds = [1, 2, 3, 5, 8];
+      const allowedTimes = [30, 45, 60, 75, 90, 120];
+
+      const rounds = allowedRounds.includes(Number(raw.rounds)) ? Number(raw.rounds) : base.rounds;
+      const drawTime = allowedTimes.includes(Number(raw.drawTime)) ? Number(raw.drawTime) : base.drawTime;
+
+      let categories = base.categories;
+      if (Array.isArray(raw.categories)) {
+        const valid = raw.categories.filter((k) => Boolean(WORD_CATEGORIES[k]));
+        if (valid.length > 0) categories = [...new Set(valid)];
+      }
+
+      let customWords = base.customWords;
+      if (Array.isArray(raw.customWords)) {
+        customWords = raw.customWords
+          .map((w) => String(w || '').trim())
+          .filter((w) => w.length > 0 && w.length <= 24)
+          .slice(0, 200);
+      }
+
+      const customOnly = typeof raw.customOnly === 'boolean' ? raw.customOnly : base.customOnly;
+      const isPublic = typeof raw.isPublic === 'boolean' ? raw.isPublic : base.isPublic;
+
+      return { rounds, drawTime, categories, customWords, customOnly, isPublic };
+    }
+
+    sanitizeProfile(data = {}) {
+      const rawName = String(data.name || '').trim().slice(0, 16);
+      const name = rawName || `玩家${Math.floor(100 + Math.random() * 900)}`;
+      const avatar = String(data.avatar || '🦊').slice(0, 8);
+      const color = /^#[0-9a-fA-F]{6}$/.test(String(data.color || '')) ? data.color : '#FF6B4A';
+      return { name, avatar, color };
+    }
+
+    serializePlayers() {
+      const room = this.room;
+      return [...room.players.values()].map((p) => ({
+        id: p.id,
+        name: p.name,
+        avatar: p.avatar,
+        color: p.color,
+        score: p.score,
+        streak: p.streak,
+        guessed: p.guessed,
+        online: p.online,
+        isHost: p.id === room.hostId,
+        isDrawer: p.id === room.drawerId
+      }));
+    }
+
+    buildWordMask() {
+      const room = this.room;
+      if (!room.currentWord) return [];
+      const chars = [...room.currentWord.word];
+      return chars.map((ch, idx) => {
+        if (/\s/.test(ch)) return ' ';
+        return room.revealedIndices.has(idx) ? ch : '_';
+      });
+    }
+
+    getRoomSnapshot() {
+      const room = this.room;
+      const activeWord = room.currentWord;
+      const revealWord = room.phase === 'round_end' || room.phase === 'game_over';
+      return {
+        code: room.code,
+        hostId: room.hostId,
+        phase: room.phase,
+        settings: room.settings,
+        round: room.round,
+        totalRounds: room.settings.rounds,
+        drawerId: room.drawerId,
+        phaseEndAt: room.phaseEndAt,
+        wordLength: activeWord ? [...activeWord.word].length : 0,
+        wordMask: activeWord ? (revealWord ? [...activeWord.word] : this.buildWordMask()) : [],
+        categoryLabel: activeWord ? activeWord.categoryLabel : '',
+        players: this.serializePlayers(),
+        galleryCount: room.gallery.length
+      };
+    }
+
+    clearTimers() {
+      if (!this.room) return;
+      if (this.room.phaseTimer) {
+        clearTimeout(this.room.phaseTimer);
+        this.room.phaseTimer = null;
+      }
+      for (const t of this.room.hintTimers) {
+        clearTimeout(t);
+      }
+      this.room.hintTimers = [];
+    }
+
+    destroy() {
+      this.clearTimers();
+      if (this.presenceTimer) {
+        clearInterval(this.presenceTimer);
+        this.presenceTimer = null;
+      }
+      if (this.room) {
+        for (const p of this.room.players.values()) {
+          if (p.disconnectTimer) {
+            clearTimeout(p.disconnectTimer);
+            p.disconnectTimer = null;
+          }
+        }
+      }
+      this.room = null;
+    }
+
+    createRoom(clientId, msg = {}) {
+      this.destroy();
+      const id = String(clientId || msg.clientId || '').trim().slice(0, 64);
+      if (!id) return null;
+
+      const code = msg.roomCode && /^[A-Z0-9]{6}$/.test(msg.roomCode)
+        ? msg.roomCode
+        : this.generateRoomCode();
+      const profile = this.sanitizeProfile(msg);
+      const settings = this.sanitizeSettings(msg.settings);
+
+      this.room = {
+        code,
+        hostId: id,
+        phase: 'lobby',
+        settings,
+        players: new Map(),
+        round: 0,
+        turnOrder: [],
+        turnIndex: 0,
+        drawerId: null,
+        wordChoices: [],
+        currentWord: null,
+        revealedIndices: new Set(),
+        strokes: [],
+        turnScores: new Map(),
+        guessCount: 0,
+        usedWords: new Set(),
+        gallery: [],
+        pendingGalleryTurn: null,
+        phaseTimer: null,
+        hintTimers: [],
+        phaseEndAt: null
+      };
+
+      this.room.players.set(id, {
+        id,
+        name: profile.name,
+        avatar: profile.avatar,
+        color: profile.color,
+        score: 0,
+        streak: 0,
+        guessed: false,
+        online: true,
+        lastReactionAt: 0,
+        lastSeenAt: Date.now(),
+        disconnectTimer: null
+      });
+
+      this.presenceTimer = setInterval(() => this.checkPresence(), 5000);
+      if (this.presenceTimer.unref) this.presenceTimer.unref();
+
+      const snapshot = this.getRoomSnapshot();
+      this.emitTo(id, {
+        type: 'room_joined',
+        clientId: id,
+        room: snapshot
+      });
+      return code;
+    }
+
+    checkPresence() {
+      if (!this.room) return;
+      const now = Date.now();
+      let changed = false;
+
+      for (const player of this.room.players.values()) {
+        if (player.id === this.room.hostId) {
+          player.lastSeenAt = now;
+          continue;
+        }
+        if (player.online && now - player.lastSeenAt > PRESENCE_STALE_MS) {
+          player.online = false;
+          changed = true;
+          this.emitBroadcast({
+            type: 'chat_message',
+            channel: 'system',
+            text: `${player.avatar} ${player.name} 暂时掉线，等待重连...`
+          });
+          if (player.disconnectTimer) clearTimeout(player.disconnectTimer);
+          player.disconnectTimer = setTimeout(() => {
+            this.removePlayerImmediately(player.id);
+          }, DISCONNECT_GRACE_MS);
+        }
+      }
+
+      if (changed && this.room) {
+        this.emitBroadcast({ type: 'room_state', room: this.getRoomSnapshot() });
+      }
+    }
+
+    handleMessage(clientId, msg) {
+      if (!this.room || !msg || typeof msg.type !== 'string') return;
+
+      const sender = this.room.players.get(clientId);
+      if (sender) {
+        sender.lastSeenAt = Date.now();
+        if (sender.disconnectTimer) {
+          clearTimeout(sender.disconnectTimer);
+          sender.disconnectTimer = null;
+        }
+        if (!sender.online) {
+          sender.online = true;
+          this.emitBroadcast({ type: 'room_state', room: this.getRoomSnapshot() });
+        }
+      }
+
+      switch (msg.type) {
+        case 'presence':
+          break;
+        case 'join_room':
+          this.onJoinRoom(clientId, msg);
+          break;
+        case 'leave_room':
+          this.removePlayerImmediately(clientId);
+          break;
+        case 'update_settings':
+          this.onUpdateSettings(clientId, msg);
+          break;
+        case 'start_game':
+          this.onStartGame(clientId);
+          break;
+        case 'select_word':
+          this.onSelectWord(clientId, msg);
+          break;
+        case 'draw_segment':
+          this.onDrawSegment(clientId, msg);
+          break;
+        case 'draw_commit':
+          this.onDrawCommit(clientId, msg);
+          break;
+        case 'draw_undo':
+          this.onDrawUndo(clientId);
+          break;
+        case 'chat_guess':
+          this.onChatGuess(clientId, msg);
+          break;
+        case 'reaction':
+          this.onReaction(clientId, msg);
+          break;
+        case 'turn_snapshot':
+          this.onTurnSnapshot(clientId, msg);
+          break;
+        case 'play_again':
+          this.onPlayAgain(clientId);
+          break;
+        default:
+          break;
+      }
+    }
+
+    onJoinRoom(clientId, msg) {
+      const room = this.room;
+      const id = String(clientId || msg.clientId || '').trim().slice(0, 64);
+      if (!id) return;
+
+      const profile = this.sanitizeProfile(msg);
+      let player = room.players.get(id);
+      const isRejoin = Boolean(player);
+
+      if (player) {
+        if (player.disconnectTimer) {
+          clearTimeout(player.disconnectTimer);
+          player.disconnectTimer = null;
+        }
+        player.name = profile.name;
+        player.avatar = profile.avatar;
+        player.color = profile.color;
+        player.online = true;
+        player.lastSeenAt = Date.now();
+      } else {
+        if (room.players.size >= MAX_PLAYERS) {
+          this.emitTo(id, { type: 'error', message: '房间已满（最多 12 人）' });
+          return;
+        }
+        player = {
+          id,
+          name: profile.name,
+          avatar: profile.avatar,
+          color: profile.color,
+          score: 0,
+          streak: 0,
+          guessed: false,
+          online: true,
+          lastReactionAt: 0,
+          lastSeenAt: Date.now(),
+          disconnectTimer: null
+        };
+        room.players.set(id, player);
+        if (room.phase !== 'lobby' && room.phase !== 'game_over' && !room.turnOrder.includes(id)) {
+          room.turnOrder.push(id);
+        }
+      }
+
+      this.emitTo(id, {
+        type: 'room_joined',
+        clientId: id,
+        room: this.getRoomSnapshot()
+      });
+
+      if (room.strokes.length > 0 || room.phase === 'drawing') {
+        this.emitTo(id, { type: 'canvas_sync', strokes: room.strokes });
+      }
+
+      if (room.phase === 'choosing' && room.drawerId === id && room.wordChoices.length > 0) {
+        this.emitTo(id, {
+          type: 'word_choices',
+          choices: room.wordChoices,
+          phaseEndAt: room.phaseEndAt
+        });
+      } else if (room.phase === 'drawing' && room.drawerId === id && room.currentWord) {
+        this.emitTo(id, {
+          type: 'drawer_word',
+          word: room.currentWord.word,
+          categoryLabel: room.currentWord.categoryLabel
+        });
+      } else if (room.phase === 'game_over') {
+        this.emitTo(id, {
+          type: 'game_over',
+          players: this.serializePlayers().sort((a, b) => b.score - a.score),
+          gallery: room.gallery
+        });
+      }
+
+      this.emitBroadcast({ type: 'room_state', room: this.getRoomSnapshot() }, id);
+      this.emitBroadcast({
+        type: 'chat_message',
+        channel: 'system',
+        text: isRejoin ? `${player.avatar} ${player.name} 重新连回房间` : `${player.avatar} ${player.name} 加入了房间`
+      });
+    }
+
+    removePlayerImmediately(clientId) {
+      const room = this.room;
+      if (!room) return;
+      const player = room.players.get(clientId);
+      if (!player) return;
+
+      if (player.disconnectTimer) {
+        clearTimeout(player.disconnectTimer);
+        player.disconnectTimer = null;
+      }
+
+      room.players.delete(clientId);
+      room.turnOrder = room.turnOrder.filter((id) => id !== clientId);
+
+      if (room.players.size === 0 || clientId === room.hostId) {
+        this.emitBroadcast({
+          type: 'chat_message',
+          channel: 'system',
+          text: '房主已离开，房间关闭'
+        });
+        this.destroy();
+        return;
+      }
+
+      this.emitBroadcast({
+        type: 'chat_message',
+        channel: 'system',
+        text: `${player.avatar} ${player.name} 离开了房间`
+      });
+
+      const onlineCount = [...room.players.values()].filter((p) => p.online).length;
+      if (room.phase !== 'lobby' && room.phase !== 'game_over') {
+        if (room.players.size < MIN_PLAYERS || onlineCount < MIN_PLAYERS) {
+          this.clearTimers();
+          this.endGame('人数不足，本局提前结算');
+          return;
+        }
+        if (room.drawerId === clientId) {
+          if (room.phase === 'choosing') {
+            this.clearTimers();
+            this.advanceTurn();
+            return;
+          }
+          if (room.phase === 'drawing') {
+            this.finishTurn('drawer_left');
+            return;
+          }
+        } else if (room.phase === 'drawing' && this.allNonDrawersGuessed()) {
+          this.finishTurn('all_guessed');
+          return;
+        }
+      }
+
+      this.emitBroadcast({ type: 'room_state', room: this.getRoomSnapshot() });
+    }
+
+    onUpdateSettings(clientId, msg) {
+      const room = this.room;
+      if (clientId !== room.hostId) {
+        this.emitTo(clientId, { type: 'error', message: '只有房主可以修改房间设置' });
+        return;
+      }
+      if (room.phase !== 'lobby') {
+        this.emitTo(clientId, { type: 'error', message: '游戏进行中无法修改设置' });
+        return;
+      }
+      room.settings = this.sanitizeSettings(msg.settings, room.settings);
+      this.emitBroadcast({ type: 'room_state', room: this.getRoomSnapshot() });
+    }
+
+    onStartGame(clientId) {
+      const room = this.room;
+      if (clientId !== room.hostId) {
+        this.emitTo(clientId, { type: 'error', message: '只有房主可以开始游戏' });
+        return;
+      }
+      if (room.phase !== 'lobby' && room.phase !== 'game_over') return;
+
+      const onlinePlayers = [...room.players.values()].filter((p) => p.online);
+      if (onlinePlayers.length < MIN_PLAYERS) {
+        this.emitTo(clientId, { type: 'error', message: '至少需要 2 位在线玩家才能开始游戏' });
+        return;
+      }
+
+      this.clearTimers();
+      for (const p of room.players.values()) {
+        p.score = 0;
+        p.streak = 0;
+        p.guessed = false;
+      }
+      room.usedWords.clear();
+      room.gallery = [];
+      room.round = 1;
+      room.turnOrder = onlinePlayers.map((p) => p.id);
+      room.turnIndex = 0;
+
+      this.startTurn();
+    }
+
+    startTurn() {
+      const room = this.room;
+      if (!room) return;
+      this.clearTimers();
+
+      room.turnOrder = room.turnOrder.filter((id) => {
+        const p = room.players.get(id);
+        return p && p.online;
+      });
+
+      while (room.turnIndex >= room.turnOrder.length) {
+        room.round += 1;
+        if (room.round > room.settings.rounds) {
+          this.endGame();
+          return;
+        }
+        room.turnOrder = [...room.players.values()].filter((p) => p.online).map((p) => p.id);
+        room.turnIndex = 0;
+        if (room.turnOrder.length < MIN_PLAYERS) {
+          this.endGame('在线人数不足，游戏结束');
+          return;
+        }
+      }
+
+      for (const p of room.players.values()) {
+        p.guessed = false;
+      }
+
+      room.drawerId = room.turnOrder[room.turnIndex];
+      room.phase = 'choosing';
+      room.currentWord = null;
+      room.revealedIndices = new Set();
+      room.strokes = [];
+      room.turnScores = new Map();
+      room.guessCount = 0;
+      room.pendingGalleryTurn = null;
+      room.wordChoices = pickWordChoices(
+        room.settings.categories,
+        room.settings.customWords,
+        room.settings.customOnly,
+        room.usedWords,
+        3
+      );
+      room.phaseEndAt = Date.now() + CHOOSING_SECONDS * 1000;
+
+      const drawer = room.players.get(room.drawerId);
+      const snapshot = this.getRoomSnapshot();
+
+      this.emitBroadcast({ type: 'canvas_sync', strokes: [] });
+      this.emitBroadcast({ type: 'phase_change', room: snapshot });
+      this.emitBroadcast({
+        type: 'chat_message',
+        channel: 'system',
+        text: `🎨 第 ${room.round}/${room.settings.rounds} 轮：轮到 ${drawer.avatar} ${drawer.name} 作画，正在选题...`
+      });
+
+      this.emitTo(room.drawerId, {
+        type: 'word_choices',
+        choices: room.wordChoices,
+        phaseEndAt: room.phaseEndAt
+      });
+
+      room.phaseTimer = setTimeout(() => {
+        if (this.room && this.room.phase === 'choosing') {
+          this.beginDrawingWithChoice(0);
+        }
+      }, CHOOSING_SECONDS * 1000);
+    }
+
+    onSelectWord(clientId, msg) {
+      const room = this.room;
+      if (room.phase !== 'choosing' || clientId !== room.drawerId) return;
+      const idx = Number(msg.index);
+      if (!Number.isInteger(idx) || idx < 0 || idx >= room.wordChoices.length) return;
+      this.beginDrawingWithChoice(idx);
+    }
+
+    beginDrawingWithChoice(choiceIndex) {
+      const room = this.room;
+      if (!room) return;
+      this.clearTimers();
+
+      const picked = room.wordChoices[choiceIndex] || room.wordChoices[0];
+      if (!picked) {
+        this.endGame();
+        return;
+      }
+
+      room.currentWord = picked;
+      room.usedWords.add(picked.word);
+      room.wordChoices = [];
+      room.phase = 'drawing';
+      room.revealedIndices = new Set();
+      room.strokes = [];
+      room.phaseEndAt = Date.now() + room.settings.drawTime * 1000;
+
+      this.emitBroadcast({
+        type: 'phase_change',
+        room: this.getRoomSnapshot()
+      });
+
+      this.emitTo(room.drawerId, {
+        type: 'drawer_word',
+        word: picked.word,
+        categoryLabel: picked.categoryLabel
+      });
+
+      const chars = [...picked.word];
+      const drawMs = room.settings.drawTime * 1000;
+
+      if (chars.length >= 3) {
+        room.hintTimers.push(setTimeout(() => this.revealHintChar(), Math.round(drawMs * 0.5)));
+      }
+      if (chars.length >= 4) {
+        room.hintTimers.push(setTimeout(() => this.revealHintChar(), Math.round(drawMs * 0.8)));
+      }
+
+      room.phaseTimer = setTimeout(() => {
+        if (this.room && this.room.phase === 'drawing') {
+          this.finishTurn('timeout');
+        }
+      }, drawMs);
+    }
+
+    revealHintChar() {
+      const room = this.room;
+      if (!room || room.phase !== 'drawing' || !room.currentWord) return;
+      const chars = [...room.currentWord.word];
+      const candidates = [];
+      for (let i = 0; i < chars.length; i++) {
+        if (!/\s/.test(chars[i]) && !room.revealedIndices.has(i)) {
+          candidates.push(i);
+        }
+      }
+      if (candidates.length <= 1) return;
+      const pick = candidates[Math.floor(Math.random() * candidates.length)];
+      room.revealedIndices.add(pick);
+
+      const mask = this.buildWordMask();
+      this.emitBroadcast({ type: 'hint_update', wordMask: mask });
+      this.emitBroadcast({
+        type: 'chat_message',
+        channel: 'system',
+        text: `💡 提示解锁：${mask.join(' ')}`
+      });
+    }
+
+    onDrawSegment(clientId, msg) {
+      const room = this.room;
+      if (room.phase !== 'drawing' || clientId !== room.drawerId) return;
+      if (!msg.segment || typeof msg.segment !== 'object') return;
+      this.emitBroadcast({ type: 'draw_segment', segment: msg.segment }, clientId);
+    }
+
+    onDrawCommit(clientId, msg) {
+      const room = this.room;
+      if (room.phase !== 'drawing' || clientId !== room.drawerId) return;
+      const op = msg.op;
+      if (!op || typeof op !== 'object') return;
+      const allowedKinds = new Set(['stroke', 'shape', 'fill', 'clear']);
+      if (!allowedKinds.has(op.kind)) return;
+
+      if (op.kind === 'clear') {
+        room.strokes = [];
+      } else {
+        if (room.strokes.length >= 1500) room.strokes.shift();
+        room.strokes.push(op);
+      }
+
+      this.emitBroadcast({ type: 'draw_commit', op }, clientId);
+    }
+
+    onDrawUndo(clientId) {
+      const room = this.room;
+      if (room.phase !== 'drawing' || clientId !== room.drawerId) return;
+      if (room.strokes.length === 0) return;
+
+      room.strokes.pop();
+      this.emitBroadcast({ type: 'canvas_sync', strokes: room.strokes });
+    }
+
+    allNonDrawersGuessed() {
+      const room = this.room;
+      const nonDrawers = [...room.players.values()].filter(
+        (p) => p.online && p.id !== room.drawerId
+      );
+      return nonDrawers.length > 0 && nonDrawers.every((p) => p.guessed);
+    }
+
+    onChatGuess(clientId, msg) {
+      const room = this.room;
+      const player = room.players.get(clientId);
+      if (!player) return;
+      const text = String(msg.text || '').trim().slice(0, 120);
+      if (!text) return;
+
+      const isDrawer = clientId === room.drawerId;
+
+      if (room.phase !== 'drawing' || !room.currentWord) {
+        this.emitBroadcast({
+          type: 'chat_message',
+          channel: 'normal',
+          playerId: player.id,
+          playerName: player.name,
+          playerAvatar: player.avatar,
+          playerColor: player.color,
+          text
+        });
+        return;
+      }
+
+      const secretNorm = normalizeGuess(room.currentWord.word);
+      const guessNorm = normalizeGuess(text);
+
+      if (isDrawer) {
+        if (secretNorm && guessNorm && guessNorm.includes(secretNorm)) {
+          this.emitTo(clientId, {
+            type: 'chat_message',
+            channel: 'system',
+            text: '🤫 画家不能在聊天框剧透答案哦！'
+          });
+          return;
+        }
+        this.emitBroadcast({
+          type: 'chat_message',
+          channel: 'normal',
+          playerId: player.id,
+          playerName: player.name,
+          playerAvatar: player.avatar,
+          playerColor: player.color,
+          text
+        });
+        return;
+      }
+
+      if (player.guessed) {
+        for (const target of room.players.values()) {
+          if (target.online && (target.guessed || target.id === room.drawerId)) {
+            this.emitTo(target.id, {
+              type: 'chat_message',
+              channel: 'guessed',
+              playerId: player.id,
+              playerName: player.name,
+              playerAvatar: player.avatar,
+              playerColor: player.color,
+              text
+            });
+          }
+        }
+        return;
+      }
+
+      if (guessNorm && guessNorm === secretNorm) {
+        player.guessed = true;
+        player.streak += 1;
+        room.guessCount += 1;
+
+        const remainingRatio = Math.max(
+          0,
+          (room.phaseEndAt - Date.now()) / (room.settings.drawTime * 1000)
+        );
+        const streakBonus = Math.min(player.streak, 5) * 20;
+        const guesserPoints = Math.round(100 + remainingRatio * 150) + streakBonus;
+
+        player.score += guesserPoints;
+        room.turnScores.set(player.id, (room.turnScores.get(player.id) || 0) + guesserPoints);
+
+        const drawer = room.players.get(room.drawerId);
+        const onlineNonDrawers = [...room.players.values()].filter(
+          (p) => p.online && p.id !== room.drawerId
+        ).length;
+        const totalGuessers = Math.max(1, onlineNonDrawers);
+        const drawerPoints = Math.round((80 + remainingRatio * 100) / totalGuessers);
+
+        if (drawer) {
+          drawer.score += drawerPoints;
+          room.turnScores.set(drawer.id, (room.turnScores.get(drawer.id) || 0) + drawerPoints);
+        }
+
+        this.emitBroadcast({
+          type: 'player_guessed',
+          playerId: player.id,
+          playerName: player.name,
+          playerAvatar: player.avatar,
+          points: guesserPoints,
+          streak: player.streak,
+          drawerPoints,
+          players: this.serializePlayers()
+        });
+
+        if (this.allNonDrawersGuessed()) {
+          this.finishTurn('all_guessed');
+        }
+        return;
+      }
+
+      this.emitBroadcast({
+        type: 'chat_message',
+        channel: 'normal',
+        playerId: player.id,
+        playerName: player.name,
+        playerAvatar: player.avatar,
+        playerColor: player.color,
+        text
+      });
+
+      if (isCloseGuess(guessNorm, secretNorm)) {
+        this.emitTo(clientId, {
+          type: 'close_guess',
+          guess: text,
+          message: `🔥 "${text}" 很接近了！再想想！`
+        });
+      }
+    }
+
+    onReaction(clientId, msg) {
+      const room = this.room;
+      const player = room.players.get(clientId);
+      if (!player) return;
+      const key = String(msg.key || '');
+      const text = ALLOWED_REACTIONS[key];
+      if (!text) return;
+
+      const now = Date.now();
+      if (now - player.lastReactionAt < REACTION_COOLDOWN_MS) return;
+      player.lastReactionAt = now;
+
+      this.emitBroadcast({
+        type: 'reaction',
+        playerId: player.id,
+        playerName: player.name,
+        key,
+        text
+      });
+    }
+
+    finishTurn(reason) {
+      const room = this.room;
+      if (!room || (room.phase !== 'drawing' && room.phase !== 'choosing')) return;
+      this.clearTimers();
+
+      room.phase = 'round_end';
+      room.phaseEndAt = Date.now() + ROUND_END_SECONDS * 1000;
+
+      for (const p of room.players.values()) {
+        if (p.online && p.id !== room.drawerId && !p.guessed) {
+          p.streak = 0;
+        }
+      }
+
+      const drawer = room.players.get(room.drawerId);
+      const wordText = room.currentWord ? room.currentWord.word : '';
+      const categoryLabel = room.currentWord ? room.currentWord.categoryLabel : '';
+
+      let galleryIdx = -1;
+      if (wordText && room.gallery.length < MAX_GALLERY_ITEMS) {
+        room.gallery.push({
+          round: room.round,
+          drawerId: room.drawerId,
+          drawerName: drawer ? drawer.name : '画家',
+          drawerAvatar: drawer ? drawer.avatar : '🎨',
+          word: wordText,
+          categoryLabel,
+          imageData: null
+        });
+        galleryIdx = room.gallery.length - 1;
+        room.pendingGalleryTurn = {
+          index: galleryIdx,
+          drawerId: room.drawerId,
+          round: room.round
+        };
+      }
+
+      const turnScoresObj = {};
+      for (const [pid, pts] of room.turnScores.entries()) {
+        turnScoresObj[pid] = pts;
+      }
+
+      const playersList = this.serializePlayers();
+      for (const p of room.players.values()) {
+        if (!p.online) continue;
+        this.emitTo(p.id, {
+          type: 'round_end',
+          reason,
+          word: wordText,
+          categoryLabel,
+          turnScores: turnScoresObj,
+          players: playersList,
+          phaseEndAt: room.phaseEndAt,
+          requestSnapshot: p.id === room.drawerId && galleryIdx !== -1
+        });
+      }
+
+      room.phaseTimer = setTimeout(() => {
+        this.advanceTurn();
+      }, ROUND_END_SECONDS * 1000);
+    }
+
+    onTurnSnapshot(clientId, msg) {
+      const room = this.room;
+      if (!room.pendingGalleryTurn || room.pendingGalleryTurn.drawerId !== clientId) return;
+
+      const imageData = String(msg.imageData || '');
+      if (
+        !imageData.startsWith('data:image/png;base64,') ||
+        utf8ByteLength(imageData) > MAX_SNAPSHOT_BYTES
+      ) {
+        return;
+      }
+
+      const item = room.gallery[room.pendingGalleryTurn.index];
+      if (!item) return;
+      item.imageData = imageData;
+      room.pendingGalleryTurn = null;
+
+      this.emitBroadcast({
+        type: 'gallery_update',
+        gallery: room.gallery
+      });
+    }
+
+    advanceTurn() {
+      if (!this.room) return;
+      this.room.turnIndex += 1;
+      this.startTurn();
+    }
+
+    endGame(notice = null) {
+      const room = this.room;
+      if (!room) return;
+      this.clearTimers();
+      room.phase = 'game_over';
+      room.drawerId = null;
+      room.currentWord = null;
+      room.phaseEndAt = null;
+
+      const standings = this.serializePlayers().sort((a, b) => b.score - a.score);
+      if (notice) {
+        this.emitBroadcast({
+          type: 'chat_message',
+          channel: 'system',
+          text: notice
+        });
+      }
+      this.emitBroadcast({
+        type: 'game_over',
+        players: standings,
+        gallery: room.gallery
+      });
+    }
+
+    onPlayAgain(clientId) {
+      const room = this.room;
+      if (clientId !== room.hostId) {
+        this.emitTo(clientId, { type: 'error', message: '只有房主可以发起再来一局' });
+        return;
+      }
+      this.clearTimers();
+      room.phase = 'lobby';
+      room.round = 0;
+      room.turnOrder = [];
+      room.turnIndex = 0;
+      room.drawerId = null;
+      room.wordChoices = [];
+      room.currentWord = null;
+      room.revealedIndices = new Set();
+      room.strokes = [];
+      room.turnScores = new Map();
+      room.usedWords.clear();
+      room.gallery = [];
+      room.pendingGalleryTurn = null;
+      room.phaseEndAt = null;
+
+      for (const p of room.players.values()) {
+        p.score = 0;
+        p.streak = 0;
+        p.guessed = false;
+      }
+
+      this.emitBroadcast({ type: 'canvas_sync', strokes: [] });
+      this.emitBroadcast({ type: 'room_state', room: this.getRoomSnapshot() });
+      this.emitBroadcast({
+        type: 'chat_message',
+        channel: 'system',
+        text: '🔄 房主重置了房间，准备再来一局！'
+      });
+    }
+  }
+
+  return { BrowserRoomHost, ALLOWED_REACTIONS };
+});
+
+</script>
+  <script>
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) {
+    const { BrowserRoomHost } = require('./host-engine');
+    module.exports = factory(BrowserRoomHost);
+  } else {
+    const exported = factory(root.BrowserRoomHost);
+    root.StaticRelayTransport = exported.StaticRelayTransport;
+    root.MqttWsClient = exported.MqttWsClient;
+  }
+})(typeof self !== 'undefined' ? self : this, function (BrowserRoomHost) {
+  const DEFAULT_BROKERS = [
+    'wss://broker.emqx.io:8084/mqtt',
+    'wss://broker.hivemq.com:8884/mqtt'
+  ];
+  const TOPIC_PREFIX = 'dng_bro_2026_v1';
+
+  const textEncoder = new TextEncoder();
+  const textDecoder = new TextDecoder();
+
+  function encodeRemainingLength(length) {
+    const out = [];
+    let x = length;
+    do {
+      let encodedByte = x % 128;
+      x = Math.floor(x / 128);
+      if (x > 0) encodedByte |= 128;
+      out.push(encodedByte);
+    } while (x > 0);
+    return out;
+  }
+
+  function decodeRemainingLength(bytes, startOffset) {
+    let multiplier = 1;
+    let value = 0;
+    let offset = startOffset;
+    while (offset < bytes.length) {
+      const encodedByte = bytes[offset++];
+      value += (encodedByte & 127) * multiplier;
+      if ((encodedByte & 128) === 0) {
+        return { length: value, headerBytes: offset - startOffset, complete: true };
+      }
+      multiplier *= 128;
+      if (multiplier > 128 * 128 * 128) {
+        throw new Error('Malformed MQTT Remaining Length');
+      }
+    }
+    return { length: 0, headerBytes: 0, complete: false };
+  }
+
+  function encodeUtf8String(str) {
+    const payload = textEncoder.encode(String(str || ''));
+    const out = new Uint8Array(2 + payload.length);
+    out[0] = (payload.length >> 8) & 0xff;
+    out[1] = payload.length & 0xff;
+    out.set(payload, 2);
+    return out;
+  }
+
+  function concatUint8(arrays) {
+    const total = arrays.reduce((acc, a) => acc + a.length, 0);
+    const out = new Uint8Array(total);
+    let offset = 0;
+    for (const a of arrays) {
+      out.set(a, offset);
+      offset += a.length;
+    }
+    return out;
+  }
+
+  function buildPacket(firstByte, bodyParts) {
+    const body = concatUint8(bodyParts);
+    const remLen = new Uint8Array(encodeRemainingLength(body.length));
+    const header = new Uint8Array(1 + remLen.length);
+    header[0] = firstByte;
+    header.set(remLen, 1);
+    return concatUint8([header, body]);
+  }
+
+  function encodePacket(packet) {
+    switch (packet.type) {
+      case 'CONNECT': {
+        const protoName = encodeUtf8String('MQTT');
+        const protoLevel = new Uint8Array([4]); // MQTT 3.1.1
+        const connectFlags = new Uint8Array([0x02]); // Clean Session
+        const keepAlive = packet.keepAlive || 30;
+        const keepAliveBytes = new Uint8Array([(keepAlive >> 8) & 0xff, keepAlive & 0xff]);
+        const clientId = encodeUtf8String(packet.clientId || 'dng_client');
+        return buildPacket(0x10, [protoName, protoLevel, connectFlags, keepAliveBytes, clientId]);
+      }
+
+      case 'SUBSCRIBE': {
+        const pid = packet.packetId || 1;
+        const pidBytes = new Uint8Array([(pid >> 8) & 0xff, pid & 0xff]);
+        const topicParts = [];
+        for (const topic of packet.topics || []) {
+          topicParts.push(encodeUtf8String(topic));
+          topicParts.push(new Uint8Array([0x00])); // QoS 0
+        }
+        return buildPacket(0x82, [pidBytes, ...topicParts]);
+      }
+
+      case 'UNSUBSCRIBE': {
+        const pid = packet.packetId || 1;
+        const pidBytes = new Uint8Array([(pid >> 8) & 0xff, pid & 0xff]);
+        const topicParts = (packet.topics || []).map((t) => encodeUtf8String(t));
+        return buildPacket(0xa2, [pidBytes, ...topicParts]);
+      }
+
+      case 'PUBLISH': {
+        const topicBytes = encodeUtf8String(packet.topic);
+        const payloadBytes = packet.payload instanceof Uint8Array
+          ? packet.payload
+          : textEncoder.encode(String(packet.payload || ''));
+        return buildPacket(0x30, [topicBytes, payloadBytes]);
+      }
+
+      case 'PINGREQ':
+        return new Uint8Array([0xc0, 0x00]);
+
+      case 'PINGRESP':
+        return new Uint8Array([0xd0, 0x00]);
+
+      case 'CONNACK':
+        return new Uint8Array([0x20, 0x02, 0x00, packet.returnCode || 0x00]);
+
+      case 'SUBACK': {
+        const pid = packet.packetId || 1;
+        return new Uint8Array([0x90, 0x03, (pid >> 8) & 0xff, pid & 0xff, 0x00]);
+      }
+
+      default:
+        throw new Error(`Unsupported MQTT packet type: ${packet.type}`);
+    }
+  }
+
+  function parsePacketBody(firstByte, body) {
+    const packetType = (firstByte >> 4) & 0x0f;
+    switch (packetType) {
+      case 1: { // CONNECT
+        let pos = 0;
+        const protoLen = (body[pos] << 8) | body[pos + 1];
+        pos += 2 + protoLen;
+        const level = body[pos++];
+        const flags = body[pos++];
+        const keepAlive = (body[pos] << 8) | body[pos + 1];
+        pos += 2;
+        const idLen = (body[pos] << 8) | body[pos + 1];
+        pos += 2;
+        const clientId = textDecoder.decode(body.subarray(pos, pos + idLen));
+        return { type: 'CONNECT', level, flags, keepAlive, clientId };
+      }
+
+      case 2: // CONNACK
+        return { type: 'CONNACK', sessionPresent: Boolean(body[0] & 0x01), returnCode: body[1] };
+
+      case 3: { // PUBLISH
+        const qos = (firstByte >> 1) & 0x03;
+        let pos = 0;
+        const topicLen = (body[pos] << 8) | body[pos + 1];
+        pos += 2;
+        const topic = textDecoder.decode(body.subarray(pos, pos + topicLen));
+        pos += topicLen;
+        let packetId = null;
+        if (qos > 0) {
+          packetId = (body[pos] << 8) | body[pos + 1];
+          pos += 2;
+        }
+        const payload = textDecoder.decode(body.subarray(pos));
+        return { type: 'PUBLISH', topic, packetId, payload };
+      }
+
+      case 8: { // SUBSCRIBE
+        let pos = 0;
+        const packetId = (body[pos] << 8) | body[pos + 1];
+        pos += 2;
+        const topics = [];
+        while (pos < body.length) {
+          const tLen = (body[pos] << 8) | body[pos + 1];
+          pos += 2;
+          topics.push(textDecoder.decode(body.subarray(pos, pos + tLen)));
+          pos += tLen + 1;
+        }
+        return { type: 'SUBSCRIBE', packetId, topics };
+      }
+
+      case 9: // SUBACK
+        return { type: 'SUBACK', packetId: (body[0] << 8) | body[1] };
+
+      case 11: // UNSUBACK
+        return { type: 'UNSUBACK', packetId: (body[0] << 8) | body[1] };
+
+      case 12:
+        return { type: 'PINGREQ' };
+
+      case 13:
+        return { type: 'PINGRESP' };
+
+      default:
+        return { type: 'UNKNOWN', packetType };
+    }
+  }
+
+  function decodePackets(buffer) {
+    const bytes = buffer instanceof Uint8Array ? buffer : new Uint8Array(buffer);
+    const packets = [];
+    let offset = 0;
+
+    while (offset < bytes.length) {
+      if (offset + 2 > bytes.length) break;
+      const firstByte = bytes[offset];
+      const rem = decodeRemainingLength(bytes, offset + 1);
+      if (!rem.complete) break;
+
+      const totalLen = 1 + rem.headerBytes + rem.length;
+      if (offset + totalLen > bytes.length) break;
+
+      const body = bytes.subarray(offset + 1 + rem.headerBytes, offset + totalLen);
+      packets.push(parsePacketBody(firstByte, body));
+      offset += totalLen;
+    }
+
+    return {
+      packets,
+      remaining: bytes.slice(offset)
+    };
+  }
+
+  class MqttWsClient {
+    constructor({ brokers = DEFAULT_BROKERS, clientId } = {}) {
+      this.brokers = brokers;
+      this.clientId = clientId || `dng_${Math.random().toString(36).slice(2, 10)}`;
+      this.brokerIndex = 0;
+      this.ws = null;
+      this.connected = false;
+      this.closedByUser = false;
+      this.packetId = 1;
+      this.rxBuffer = new Uint8Array(0);
+      this.subscriptions = new Set();
+      this.subackWaiters = new Map();
+      this.pingTimer = null;
+      this.connectTimeout = null;
+      this.reconnectTimer = null;
+
+      this.onConnect = () => {};
+      this.onMessage = () => {};
+      this.onDisconnect = () => {};
+    }
+
+    nextPacketId() {
+      this.packetId = (this.packetId % 65535) + 1;
+      return this.packetId;
+    }
+
+    connect() {
+      this.closedByUser = false;
+      this.tryNextBroker();
+    }
+
+    tryNextBroker() {
+      if (this.closedByUser) return;
+      this.cleanupSocket();
+
+      const url = this.brokers[this.brokerIndex % this.brokers.length];
+      let ws;
+      try {
+        ws = new WebSocket(url, 'mqtt');
+      } catch {
+        this.scheduleFailover();
+        return;
+      }
+
+      ws.binaryType = 'arraybuffer';
+      this.ws = ws;
+      this.rxBuffer = new Uint8Array(0);
+
+      this.connectTimeout = setTimeout(() => {
+        if (!this.connected && this.ws === ws) {
+          try {
+            ws.close();
+          } catch {
+            // ignore
+          }
+        }
+      }, 5000);
+
+      ws.onopen = () => {
+        if (this.ws !== ws) return;
+        ws.send(encodePacket({ type: 'CONNECT', clientId: this.clientId, keepAlive: 30 }));
+      };
+
+      ws.onmessage = (event) => {
+        if (this.ws !== ws) return;
+        const chunk = new Uint8Array(event.data);
+        this.rxBuffer = concatUint8([this.rxBuffer, chunk]);
+        const { packets, remaining } = decodePackets(this.rxBuffer);
+        this.rxBuffer = remaining;
+
+        for (const pkt of packets) {
+          this.handlePacket(pkt);
+        }
+      };
+
+      ws.onclose = () => {
+        if (this.ws !== ws) return;
+        const wasConnected = this.connected;
+        this.cleanupSocket();
+        if (wasConnected) {
+          this.onDisconnect();
+        }
+        if (!this.closedByUser) {
+          this.scheduleFailover();
+        }
+      };
+
+      ws.onerror = () => {
+        // onclose handles failover
+      };
+    }
+
+    scheduleFailover() {
+      clearTimeout(this.reconnectTimer);
+      this.brokerIndex = (this.brokerIndex + 1) % this.brokers.length;
+      const delay = this.brokerIndex === 0 ? 1800 : 300;
+      this.reconnectTimer = setTimeout(() => this.tryNextBroker(), delay);
+    }
+
+    cleanupSocket() {
+      this.connected = false;
+      clearTimeout(this.connectTimeout);
+      clearInterval(this.pingTimer);
+      this.connectTimeout = null;
+      this.pingTimer = null;
+      if (this.ws) {
+        const old = this.ws;
+        this.ws = null;
+        try {
+          old.onopen = null;
+          old.onmessage = null;
+          old.onclose = null;
+          old.onerror = null;
+          if (old.readyState === 0 || old.readyState === 1) {
+            old.close();
+          }
+        } catch {
+          // ignore
+        }
+      }
+    }
+
+    handlePacket(pkt) {
+      if (pkt.type === 'CONNACK') {
+        clearTimeout(this.connectTimeout);
+        if (pkt.returnCode !== 0) {
+          this.cleanupSocket();
+          this.scheduleFailover();
+          return;
+        }
+        this.connected = true;
+        this.pingTimer = setInterval(() => {
+          if (this.connected && this.ws && this.ws.readyState === 1) {
+            this.ws.send(encodePacket({ type: 'PINGREQ' }));
+          }
+        }, 20000);
+
+        if (this.subscriptions.size > 0) {
+          this.sendRawSubscribe([...this.subscriptions]);
+        }
+        this.onConnect();
+      } else if (pkt.type === 'SUBACK') {
+        const resolve = this.subackWaiters.get(pkt.packetId);
+        if (resolve) {
+          this.subackWaiters.delete(pkt.packetId);
+          resolve();
+        }
+      } else if (pkt.type === 'PUBLISH') {
+        this.onMessage(pkt.topic, pkt.payload);
+      }
+    }
+
+    sendRawSubscribe(topics) {
+      if (!this.connected || !this.ws || this.ws.readyState !== 1) return Promise.resolve();
+      const pid = this.nextPacketId();
+      this.ws.send(encodePacket({ type: 'SUBSCRIBE', packetId: pid, topics }));
+      return new Promise((resolve) => {
+        const timer = setTimeout(() => {
+          this.subackWaiters.delete(pid);
+          resolve();
+        }, 800);
+        this.subackWaiters.set(pid, () => {
+          clearTimeout(timer);
+          resolve();
+        });
+      });
+    }
+
+    subscribe(topics) {
+      const list = Array.isArray(topics) ? topics : [topics];
+      list.forEach((t) => this.subscriptions.add(t));
+      return this.sendRawSubscribe(list);
+    }
+
+    unsubscribe(topics) {
+      const list = Array.isArray(topics) ? topics : [topics];
+      list.forEach((t) => this.subscriptions.delete(t));
+      if (this.connected && this.ws && this.ws.readyState === 1) {
+        const pid = this.nextPacketId();
+        this.ws.send(encodePacket({ type: 'UNSUBSCRIBE', packetId: pid, topics: list }));
+      }
+    }
+
+    publish(topic, payload) {
+      if (!this.connected || !this.ws || this.ws.readyState !== 1) return false;
+      this.ws.send(encodePacket({ type: 'PUBLISH', topic, payload }));
+      return true;
+    }
+
+    close() {
+      this.closedByUser = true;
+      clearTimeout(this.reconnectTimer);
+      this.cleanupSocket();
+    }
+  }
+
+  class StaticRelayTransport {
+    constructor({ clientId, brokers } = {}) {
+      this.clientId = clientId || `dng_${Math.random().toString(36).slice(2, 10)}`;
+      this.mqtt = new MqttWsClient({
+        clientId: `dng_${this.clientId}_${Math.random().toString(36).slice(2, 6)}`,
+        brokers
+      });
+
+      this.role = null; // 'host' | 'guest'
+      this.roomCode = null;
+      this.hostEngine = null;
+      this.presenceTimer = null;
+      this.joinTimeout = null;
+      this.pendingGuestJoined = false;
+
+      this.onOpen = () => {};
+      this.onMessage = () => {};
+      this.onClose = () => {};
+
+      this.mqtt.onConnect = () => {
+        this.onOpen();
+      };
+      this.mqtt.onDisconnect = () => {
+        this.onClose();
+      };
+      this.mqtt.onMessage = (topic, rawPayload) => {
+        this.handleRelayMessage(topic, rawPayload);
+      };
+    }
+
+    isConnected() {
+      return this.mqtt.connected;
+    }
+
+    connect() {
+      this.mqtt.connect();
+    }
+
+    close() {
+      this.cleanupRoom();
+      this.mqtt.close();
+    }
+
+    topicBase(code) {
+      return `${TOPIC_PREFIX}/${code}`;
+    }
+
+    deliverLocal(payload) {
+      queueMicrotask(() => {
+        this.onMessage(payload);
+      });
+    }
+
+    cleanupRoom() {
+      clearInterval(this.presenceTimer);
+      clearTimeout(this.joinTimeout);
+      this.presenceTimer = null;
+      this.joinTimeout = null;
+      this.pendingGuestJoined = false;
+
+      if (this.roomCode) {
+        const base = this.topicBase(this.roomCode);
+        this.mqtt.unsubscribe([`${base}/c2h`, `${base}/h2a`, `${base}/h2c/${this.clientId}`]);
+      }
+
+      if (this.hostEngine) {
+        this.hostEngine.destroy();
+        this.hostEngine = null;
+      }
+
+      this.role = null;
+      this.roomCode = null;
+    }
+
+    handleRelayMessage(topic, rawPayload) {
+      let data;
+      try {
+        data = JSON.parse(rawPayload);
+      } catch {
+        return;
+      }
+      if (!this.roomCode) return;
+      const base = this.topicBase(this.roomCode);
+
+      if (this.role === 'host' && topic === `${base}/c2h`) {
+        if (this.hostEngine && data && data.from && data.msg) {
+          this.hostEngine.handleMessage(data.from, data.msg);
+        }
+        return;
+      }
+
+      if (this.role === 'guest') {
+        if (topic === `${base}/h2a` && data && data.msg) {
+          if (data.exclude === this.clientId) return;
+          this.onMessage(data.msg);
+        } else if (topic === `${base}/h2c/${this.clientId}` && data && data.msg) {
+          if (data.msg.type === 'room_joined') {
+            clearTimeout(this.joinTimeout);
+            this.joinTimeout = null;
+            this.pendingGuestJoined = false;
+            this.startGuestPresence();
+          } else if (data.msg.type === 'error' && this.pendingGuestJoined) {
+            clearTimeout(this.joinTimeout);
+            this.joinTimeout = null;
+            this.pendingGuestJoined = false;
+          }
+          this.onMessage(data.msg);
+        }
+      }
+    }
+
+    startGuestPresence() {
+      clearInterval(this.presenceTimer);
+      this.presenceTimer = setInterval(() => {
+        if (this.role === 'guest' && this.roomCode && this.mqtt.connected) {
+          const base = this.topicBase(this.roomCode);
+          this.mqtt.publish(`${base}/c2h`, JSON.stringify({
+            from: this.clientId,
+            msg: { type: 'presence' }
+          }));
+        }
+      }, 8000);
+    }
+
+    async send(msg) {
+      if (!msg || typeof msg.type !== 'string') return false;
+      if (msg.clientId) this.clientId = msg.clientId;
+
+      if (msg.type === 'create_room') {
+        if (!this.mqtt.connected) return false;
+        this.cleanupRoom();
+        this.role = 'host';
+
+        const host = new BrowserRoomHost({
+          emitTo: (targetId, payload) => {
+            if (targetId === this.clientId) {
+              this.deliverLocal(payload);
+            } else if (this.roomCode) {
+              this.mqtt.publish(`${this.topicBase(this.roomCode)}/h2c/${targetId}`, JSON.stringify({
+                msg: payload
+              }));
+            }
+          },
+          emitBroadcast: (payload, excludeClientId = null) => {
+            if (excludeClientId !== this.clientId) {
+              this.deliverLocal(payload);
+            }
+            if (this.roomCode) {
+              this.mqtt.publish(`${this.topicBase(this.roomCode)}/h2a`, JSON.stringify({
+                exclude: excludeClientId,
+                msg: payload
+              }));
+            }
+          }
+        });
+
+        this.hostEngine = host;
+        const code = host.createRoom(this.clientId, msg);
+        this.roomCode = code;
+        await this.mqtt.subscribe(`${this.topicBase(code)}/c2h`);
+        return true;
+      }
+
+      if (msg.type === 'join_room') {
+        if (!this.mqtt.connected) return false;
+        const code = String(msg.roomCode || '').trim().toUpperCase();
+        if (!code) {
+          this.deliverLocal({ type: 'error', message: '请输入有效的房间号' });
+          return true;
+        }
+
+        // If already hosting this exact room, handle locally
+        if (this.role === 'host' && this.roomCode === code && this.hostEngine) {
+          this.hostEngine.handleMessage(this.clientId, msg);
+          return true;
+        }
+
+        this.cleanupRoom();
+        this.role = 'guest';
+        this.roomCode = code;
+        this.pendingGuestJoined = true;
+
+        const base = this.topicBase(code);
+        await this.mqtt.subscribe([`${base}/h2a`, `${base}/h2c/${this.clientId}`]);
+
+        this.mqtt.publish(`${base}/c2h`, JSON.stringify({
+          from: this.clientId,
+          msg
+        }));
+
+        this.joinTimeout = setTimeout(() => {
+          if (this.pendingGuestJoined) {
+            this.cleanupRoom();
+            this.onMessage({
+              type: 'error',
+              message: '未找到该房间，请确认房主已开房且房间号正确'
+            });
+          }
+        }, 6000);
+        return true;
+      }
+
+      if (msg.type === 'leave_room') {
+        if (this.role === 'guest' && this.roomCode && this.mqtt.connected) {
+          this.mqtt.publish(`${this.topicBase(this.roomCode)}/c2h`, JSON.stringify({
+            from: this.clientId,
+            msg
+          }));
+        } else if (this.role === 'host' && this.hostEngine) {
+          this.hostEngine.handleMessage(this.clientId, msg);
+        }
+        this.cleanupRoom();
+        return true;
+      }
+
+      if (this.role === 'host' && this.hostEngine) {
+        this.hostEngine.handleMessage(this.clientId, msg);
+        return true;
+      }
+
+      if (this.role === 'guest' && this.roomCode && this.mqtt.connected) {
+        this.mqtt.publish(`${this.topicBase(this.roomCode)}/c2h`, JSON.stringify({
+          from: this.clientId,
+          msg
+        }));
+        return true;
+      }
+
+      return false;
+    }
+  }
+
+  return {
+    encodeRemainingLength,
+    decodeRemainingLength,
+    encodePacket,
+    decodePackets,
+    MqttWsClient,
+    StaticRelayTransport
+  };
+});
+
+</script>
+  <script>
+class SoundFX {
+  constructor() {
+    this.ctx = null;
+    this.muted = localStorage.getItem('dng_muted') === '1';
+  }
+
+  ensureCtx() {
+    if (this.muted) return null;
+    if (!this.ctx) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      this.ctx = new AudioCtx();
+    }
+    if (this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+    return this.ctx;
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    localStorage.setItem('dng_muted', this.muted ? '1' : '0');
+    return this.muted;
+  }
+
+  tone(freq, duration = 0.12, type = 'sine', volume = 0.14, delay = 0) {
+    const ctx = this.ensureCtx();
+    if (!ctx) return;
+    const now = ctx.currentTime + delay;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+
+  playTurnStart() {
+    this.tone(523.25, 0.1, 'triangle', 0.14, 0);
+    this.tone(659.25, 0.14, 'triangle', 0.14, 0.09);
+  }
+
+  playTick() {
+    this.tone(880, 0.05, 'sine', 0.07, 0);
+  }
+
+  playCorrect() {
+    this.tone(587.33, 0.1, 'triangle', 0.16, 0);
+    this.tone(783.99, 0.1, 'triangle', 0.16, 0.08);
+    this.tone(1046.5, 0.2, 'triangle', 0.16, 0.16);
+  }
+
+  playCloseGuess() {
+    this.tone(660, 0.09, 'sine', 0.11, 0);
+    this.tone(740, 0.12, 'sine', 0.11, 0.09);
+  }
+
+  playReaction() {
+    this.tone(720, 0.07, 'sine', 0.08, 0);
+  }
+
+  playRoundEnd() {
+    this.tone(523.25, 0.12, 'triangle', 0.12, 0);
+    this.tone(440.0, 0.18, 'triangle', 0.12, 0.12);
+  }
+
+  playVictory() {
+    const notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach((n, idx) => {
+      this.tone(n, 0.18, 'triangle', 0.15, idx * 0.1);
+    });
+  }
+}
+
+window.SoundFX = SoundFX;
+
+</script>
+  <script>
+const CANVAS_WIDTH = 960;
+const CANVAS_HEIGHT = 640;
+
+class DrawCanvas {
+  constructor({ mainCanvas, previewCanvas, onSegment, onCommit, onUndo }) {
+    this.main = mainCanvas;
+    this.preview = previewCanvas;
+    this.ctx = mainCanvas.getContext('2d', { willReadFrequently: true });
+    this.pCtx = previewCanvas.getContext('2d');
+
+    this.onSegment = onSegment || (() => {});
+    this.onCommit = onCommit || (() => {});
+    this.onUndo = onUndo || (() => {});
+
+    this.enabled = false;
+    this.tool = 'brush'; // brush | eraser | fill | line | rect | circle
+    this.color = '#1E293B';
+    this.size = 6;
+
+    this.drawing = false;
+    this.activePointerId = null;
+    this.currentPoints = [];
+    this.pendingSegmentPoints = [];
+    this.lastSegmentEmitAt = 0;
+    this.shapeStart = null;
+    this.remoteLivePrev = null;
+
+    this.clearLocal();
+    this.bindEvents();
+  }
+
+  setEnabled(enabled) {
+    this.enabled = Boolean(enabled);
+    this.main.style.cursor = this.enabled ? 'crosshair' : 'default';
+    if (!this.enabled) {
+      this.drawing = false;
+      this.activePointerId = null;
+      this.clearPreview();
+    }
+  }
+
+  setTool(tool) {
+    this.tool = tool;
+  }
+
+  setColor(color) {
+    this.color = color;
+  }
+
+  setSize(size) {
+    this.size = Number(size) || 6;
+  }
+
+  clearLocal() {
+    this.ctx.fillStyle = '#FFFFFF';
+    this.ctx.fillRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    this.clearPreview();
+  }
+
+  clearPreview() {
+    this.pCtx.clearRect(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+  }
+
+  toCanvasCoords(e) {
+    const rect = this.main.getBoundingClientRect();
+    const scaleX = CANVAS_WIDTH / rect.width;
+    const scaleY = CANVAS_HEIGHT / rect.height;
+    return {
+      x: Math.max(0, Math.min(CANVAS_WIDTH, Math.round((e.clientX - rect.left) * scaleX))),
+      y: Math.max(0, Math.min(CANVAS_HEIGHT, Math.round((e.clientY - rect.top) * scaleY)))
+    };
+  }
+
+  bindEvents() {
+    this.main.addEventListener('pointerdown', (e) => this.handlePointerDown(e));
+    this.main.addEventListener('pointermove', (e) => this.handlePointerMove(e));
+    this.main.addEventListener('pointerup', (e) => this.handlePointerUp(e));
+    this.main.addEventListener('pointercancel', (e) => this.handlePointerUp(e));
+  }
+
+  handlePointerDown(e) {
+    if (!this.enabled || e.button > 0) return;
+    e.preventDefault();
+    const pt = this.toCanvasCoords(e);
+
+    if (this.tool === 'fill') {
+      this.floodFill(pt.x, pt.y, this.color);
+      this.onCommit({
+        kind: 'fill',
+        x: pt.x,
+        y: pt.y,
+        color: this.color
+      });
+      return;
+    }
+
+    this.drawing = true;
+    this.activePointerId = e.pointerId;
+    try {
+      this.main.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore if capture unsupported
+    }
+
+    if (this.tool === 'brush' || this.tool === 'eraser') {
+      const strokeColor = this.tool === 'eraser' ? '#FFFFFF' : this.color;
+      this.currentPoints = [pt];
+      this.pendingSegmentPoints = [pt];
+      this.lastSegmentEmitAt = performance.now();
+      this.drawDot(this.ctx, pt, strokeColor, this.size);
+      this.onSegment({
+        color: strokeColor,
+        size: this.size,
+        points: [pt],
+        isStart: true
+      });
+    } else {
+      this.shapeStart = pt;
+    }
+  }
+
+  handlePointerMove(e) {
+    if (!this.enabled || !this.drawing || e.pointerId !== this.activePointerId) return;
+    e.preventDefault();
+    const pt = this.toCanvasCoords(e);
+
+    if (this.tool === 'brush' || this.tool === 'eraser') {
+      const strokeColor = this.tool === 'eraser' ? '#FFFFFF' : this.color;
+      const last = this.currentPoints[this.currentPoints.length - 1];
+      if (last && last.x === pt.x && last.y === pt.y) return;
+
+      this.currentPoints.push(pt);
+      this.pendingSegmentPoints.push(pt);
+
+      const len = this.currentPoints.length;
+      if (len >= 2) {
+        this.drawSmoothSegment(this.ctx, this.currentPoints, len - 2, strokeColor, this.size);
+      }
+
+      const now = performance.now();
+      if (now - this.lastSegmentEmitAt >= 25 && this.pendingSegmentPoints.length > 0) {
+        this.onSegment({
+          color: strokeColor,
+          size: this.size,
+          points: this.pendingSegmentPoints,
+          isStart: false
+        });
+        // Keep last point so next segment connects seamlessly
+        this.pendingSegmentPoints = [pt];
+        this.lastSegmentEmitAt = now;
+      }
+    } else if (this.shapeStart) {
+      this.clearPreview();
+      this.drawShape(this.pCtx, this.tool, this.shapeStart, pt, this.color, this.size);
+    }
+  }
+
+  handlePointerUp(e) {
+    if (!this.drawing || e.pointerId !== this.activePointerId) return;
+    e.preventDefault();
+    const pt = this.toCanvasCoords(e);
+
+    try {
+      this.main.releasePointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+    this.drawing = false;
+    this.activePointerId = null;
+
+    if (this.tool === 'brush' || this.tool === 'eraser') {
+      const strokeColor = this.tool === 'eraser' ? '#FFFFFF' : this.color;
+      if (this.pendingSegmentPoints.length > 1) {
+        this.onSegment({
+          color: strokeColor,
+          size: this.size,
+          points: this.pendingSegmentPoints,
+          isStart: false
+        });
+      }
+      this.pendingSegmentPoints = [];
+      if (this.currentPoints.length > 0) {
+        this.onCommit({
+          kind: 'stroke',
+          color: strokeColor,
+          size: this.size,
+          points: this.currentPoints
+        });
+      }
+      this.currentPoints = [];
+    } else if (this.shapeStart) {
+      this.clearPreview();
+      this.drawShape(this.ctx, this.tool, this.shapeStart, pt, this.color, this.size);
+      this.onCommit({
+        kind: 'shape',
+        shape: this.tool,
+        start: this.shapeStart,
+        end: pt,
+        color: this.color,
+        size: this.size
+      });
+      this.shapeStart = null;
+    }
+  }
+
+  drawDot(ctx, pt, color, size) {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, size / 2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  drawSmoothSegment(ctx, pts, indexFrom, color, size) {
+    if (pts.length < 2) return;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = size;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+
+    const p0 = pts[Math.max(0, indexFrom - 1)];
+    const p1 = pts[indexFrom];
+    const p2 = pts[indexFrom + 1];
+
+    if (indexFrom === 0) {
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo((p1.x + p2.x) / 2, (p1.y + p2.y) / 2);
+    } else {
+      const mid1x = (p0.x + p1.x) / 2;
+      const mid1y = (p0.y + p1.y) / 2;
+      const mid2x = (p1.x + p2.x) / 2;
+      const mid2y = (p1.y + p2.y) / 2;
+      ctx.moveTo(mid1x, mid1y);
+      ctx.quadraticCurveTo(p1.x, p1.y, mid2x, mid2y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  drawFullStroke(ctx, pts, color, size) {
+    if (!Array.isArray(pts) || pts.length === 0) return;
+    if (pts.length === 1) {
+      this.drawDot(ctx, pts[0], color, size);
+      return;
+    }
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = size;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length - 1; i++) {
+      const midX = (pts[i].x + pts[i + 1].x) / 2;
+      const midY = (pts[i].y + pts[i + 1].y) / 2;
+      ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+    }
+    const last = pts[pts.length - 1];
+    ctx.lineTo(last.x, last.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  drawShape(ctx, shape, start, end, color, size) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = size;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+
+    if (shape === 'line') {
+      ctx.moveTo(start.x, start.y);
+      ctx.lineTo(end.x, end.y);
+    } else if (shape === 'rect') {
+      ctx.strokeRect(start.x, start.y, end.x - start.x, end.y - start.y);
+      ctx.restore();
+      return;
+    } else if (shape === 'circle') {
+      const cx = (start.x + end.x) / 2;
+      const cy = (start.y + end.y) / 2;
+      const rx = Math.abs(end.x - start.x) / 2;
+      const ry = Math.abs(end.y - start.y) / 2;
+      ctx.ellipse(cx, cy, Math.max(1, rx), Math.max(1, ry), 0, 0, Math.PI * 2);
+    }
+
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  hexToRgba(hex) {
+    const clean = String(hex || '#000000').replace('#', '');
+    const full = clean.length === 3
+      ? clean.split('').map((c) => c + c).join('')
+      : clean.padEnd(6, '0').slice(0, 6);
+    const num = parseInt(full, 16);
+    return [(num >> 16) & 255, (num >> 8) & 255, num & 255, 255];
+  }
+
+  floodFill(startX, startY, fillHex) {
+    const x0 = Math.max(0, Math.min(CANVAS_WIDTH - 1, Math.round(startX)));
+    const y0 = Math.max(0, Math.min(CANVAS_HEIGHT - 1, Math.round(startY)));
+    const imageData = this.ctx.getImageData(0, 0, CANVAS_WIDTH, CANVAS_HEIGHT);
+    const data = imageData.data;
+
+    const [fr, fg, fb, fa] = this.hexToRgba(fillHex);
+    const startIdx = (y0 * CANVAS_WIDTH + x0) * 4;
+    const sr = data[startIdx];
+    const sg = data[startIdx + 1];
+    const sb = data[startIdx + 2];
+
+    if (Math.abs(sr - fr) <= 4 && Math.abs(sg - fg) <= 4 && Math.abs(sb - fb) <= 4) {
+      return;
+    }
+
+    const tolerance = 32;
+    const visited = new Uint8Array(CANVAS_WIDTH * CANVAS_HEIGHT);
+    const stack = new Int32Array(CANVAS_WIDTH * CANVAS_HEIGHT * 2);
+    let sp = 0;
+    stack[sp++] = x0;
+    stack[sp++] = y0;
+
+    const matches = (pixelPos) => {
+      if (visited[pixelPos]) return false;
+      const i = pixelPos * 4;
+      return (
+        Math.abs(data[i] - sr) <= tolerance &&
+        Math.abs(data[i + 1] - sg) <= tolerance &&
+        Math.abs(data[i + 2] - sb) <= tolerance
+      );
+    };
+
+    while (sp > 0) {
+      const y = stack[--sp];
+      const x = stack[--sp];
+      let lx = x;
+
+      while (lx >= 0 && matches(y * CANVAS_WIDTH + lx)) {
+        lx--;
+      }
+      lx++;
+
+      let spanAbove = false;
+      let spanBelow = false;
+
+      for (let cx = lx; cx < CANVAS_WIDTH; cx++) {
+        const pos = y * CANVAS_WIDTH + cx;
+        if (!matches(pos)) break;
+
+        visited[pos] = 1;
+        const idx = pos * 4;
+        data[idx] = fr;
+        data[idx + 1] = fg;
+        data[idx + 2] = fb;
+        data[idx + 3] = fa;
+
+        if (y > 0) {
+          const abovePos = (y - 1) * CANVAS_WIDTH + cx;
+          const aboveMatch = matches(abovePos);
+          if (!spanAbove && aboveMatch) {
+            stack[sp++] = cx;
+            stack[sp++] = y - 1;
+            spanAbove = true;
+          } else if (spanAbove && !aboveMatch) {
+            spanAbove = false;
+          }
+        }
+
+        if (y < CANVAS_HEIGHT - 1) {
+          const belowPos = (y + 1) * CANVAS_WIDTH + cx;
+          const belowMatch = matches(belowPos);
+          if (!spanBelow && belowMatch) {
+            stack[sp++] = cx;
+            stack[sp++] = y + 1;
+            spanBelow = true;
+          } else if (spanBelow && !belowMatch) {
+            spanBelow = false;
+          }
+        }
+      }
+    }
+
+    this.ctx.putImageData(imageData, 0, 0);
+  }
+
+  applyRemoteSegment(seg) {
+    if (!seg || !Array.isArray(seg.points) || seg.points.length === 0) return;
+    if (seg.isStart) {
+      this.drawDot(this.ctx, seg.points[0], seg.color, seg.size);
+      this.remoteLivePrev = seg.points[0];
+      return;
+    }
+    const pts = this.remoteLivePrev ? [this.remoteLivePrev, ...seg.points] : seg.points;
+    this.drawFullStroke(this.ctx, pts, seg.color, seg.size);
+    this.remoteLivePrev = seg.points[seg.points.length - 1];
+  }
+
+  applyOp(op) {
+    if (!op) return;
+    if (op.kind === 'clear') {
+      this.clearLocal();
+    } else if (op.kind === 'stroke') {
+      this.drawFullStroke(this.ctx, op.points, op.color, op.size);
+    } else if (op.kind === 'shape') {
+      this.drawShape(this.ctx, op.shape, op.start, op.end, op.color, op.size);
+    } else if (op.kind === 'fill') {
+      this.floodFill(op.x, op.y, op.color);
+    }
+  }
+
+  replayOps(ops) {
+    this.clearLocal();
+    if (!Array.isArray(ops)) return;
+    for (const op of ops) {
+      this.applyOp(op);
+    }
+  }
+
+  exportSnapshot() {
+    const thumb = document.createElement('canvas');
+    thumb.width = 480;
+    thumb.height = 320;
+    const tCtx = thumb.getContext('2d');
+    tCtx.fillStyle = '#FFFFFF';
+    tCtx.fillRect(0, 0, 480, 320);
+    tCtx.drawImage(this.main, 0, 0, 480, 320);
+    return thumb.toDataURL('image/png');
+  }
+}
+
+window.DrawCanvas = DrawCanvas;
+
+</script>
+  <script>
+(function () {
+  const AVATARS = ['🦊', '🐼', '🐸', '🐶', '🐱', '🦁', '🐙', '🦄', '🦖', '🐧', '🐝', '👽'];
+  const PLAYER_COLORS = ['#FF6B4A', '#3B6DFF', '#10B981', '#F59E0B', '#8B5CF6', '#EC4899', '#06B6D4', '#EF4444'];
+  const PALETTE_COLORS = [
+    '#1E293B', '#64748B', '#FFFFFF', '#EF4444', '#F97316', '#F59E0B',
+    '#EAB308', '#84CC16', '#22C55E', '#10B981', '#14B8A6', '#06B6D4',
+    '#0EA5E9', '#3B82F6', '#6366F1', '#8B5CF6', '#A855F7', '#EC4899',
+    '#F43F5E', '#92400E', '#D97706', '#FDE68A', '#BAE6FD', '#FBCFE8'
+  ];
+
+  // Use sessionStorage so opening two tabs on one PC creates two separate players
+  let clientId = sessionStorage.getItem('dng_client_id');
+  if (!clientId) {
+    clientId = 'p_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    sessionStorage.setItem('dng_client_id', clientId);
+  }
+
+  const savedProfile = (() => {
+    try {
+      return JSON.parse(localStorage.getItem('dng_profile') || '{}');
+    } catch {
+      return {};
+    }
+  })();
+
+  const state = {
+    mode: 'server', // 'server' | 'static'
+    ws: null,
+    transport: null,
+    connected: false,
+    reconnectTimer: null,
+    categories: [],
+    profile: {
+      name: savedProfile.name || '',
+      avatar: AVATARS.includes(savedProfile.avatar) ? savedProfile.avatar : '🦊',
+      color: PLAYER_COLORS.includes(savedProfile.color) ? savedProfile.color : '#FF6B4A'
+    },
+    room: null,
+    drawerSecretWord: null,
+    drawerSecretCategory: '',
+    countdownInterval: null,
+    lastTickSecond: null
+  };
+
+  const sound = new window.SoundFX();
+
+  const $ = (id) => document.getElementById(id);
+
+  // Views
+  const views = {
+    home: $('viewHome'),
+    lobby: $('viewLobby'),
+    game: $('viewGame'),
+    gameover: $('viewGameOver')
+  };
+
+  function showView(key) {
+    Object.entries(views).forEach(([k, el]) => {
+      el.classList.toggle('active', k === key);
+    });
+  }
+
+  function showToast(text, type = 'info') {
+    const el = document.createElement('div');
+    el.className = `toast ${type === 'warn' ? 'toast-warn' : type === 'success' ? 'toast-success' : ''}`;
+    el.textContent = text;
+    $('toastContainer').appendChild(el);
+    setTimeout(() => {
+      el.remove();
+    }, 3200);
+  }
+
+  function saveProfile() {
+    localStorage.setItem('dng_profile', JSON.stringify(state.profile));
+  }
+
+  function updateMuteButtons() {
+    const label = sound.muted ? '🔇 静音中' : '🔊 音效开';
+    $('btnLobbyMute').textContent = label;
+    $('btnGameMute').textContent = sound.muted ? '🔇' : '🔊';
+  }
+
+  function copyText(text, successMsg) {
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(
+        () => showToast(successMsg, 'success'),
+        () => fallbackCopy(text, successMsg)
+      );
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+
+  function fallbackCopy(text, successMsg) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast(successMsg, 'success');
+    } catch {
+      showToast('复制失败，请手动复制', 'warn');
+    }
+    ta.remove();
+  }
+
+  function getInviteUrl(code) {
+    const url = new URL(window.location.href);
+    url.search = `?room=${encodeURIComponent(code)}`;
+    return url.toString();
+  }
+
+  // Initialize DrawCanvas
+  const canvas = new window.DrawCanvas({
+    mainCanvas: $('mainCanvas'),
+    previewCanvas: $('previewCanvas'),
+    onSegment: (segment) => {
+      sendWS({ type: 'draw_segment', segment });
+    },
+    onCommit: (op) => {
+      sendWS({ type: 'draw_commit', op });
+    },
+    onUndo: () => {
+      sendWS({ type: 'draw_undo' });
+    }
+  });
+
+  function sendWS(payload) {
+    if (state.mode === 'static') {
+      if (state.transport && state.transport.isConnected()) {
+        state.transport.send(payload);
+        return true;
+      }
+      return false;
+    }
+    if (state.ws && state.ws.readyState === WebSocket.OPEN) {
+      state.ws.send(JSON.stringify(payload));
+      return true;
+    }
+    return false;
+  }
+
+  function setConnUI(status) {
+    const pill = $('connStatus');
+    const txt = $('connText');
+    pill.classList.remove('conn-online', 'conn-offline', 'conn-connecting');
+    if (status === 'online') {
+      pill.classList.add('conn-online');
+      txt.textContent = state.mode === 'static' ? '静态云端直连' : '已联机';
+    } else if (status === 'offline') {
+      pill.classList.add('conn-offline');
+      txt.textContent = '连接断开，重连中...';
+    } else {
+      pill.classList.add('conn-connecting');
+      txt.textContent = state.mode === 'static' ? '正在连接云端中继...' : '正在连接服务器...';
+    }
+  }
+
+  async function detectServerMode() {
+    if (location.protocol === 'file:' || location.hostname.endsWith('.github.io')) {
+      return 'static';
+    }
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timer = controller ? setTimeout(() => controller.abort(), 1500) : null;
+    try {
+      const res = await fetch('./api/health', {
+        cache: 'no-store',
+        signal: controller ? controller.signal : undefined
+      });
+      if (!res.ok) return 'static';
+      const data = await res.json();
+      return data && data.ok === true ? 'server' : 'static';
+    } catch {
+      return 'static';
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
+  }
+
+  function connectTransport() {
+    if (state.mode === 'static') {
+      if (state.transport) return;
+      setConnUI('connecting');
+      const transport = new window.StaticRelayTransport({ clientId });
+      state.transport = transport;
+
+      transport.onOpen = () => {
+        state.connected = true;
+        setConnUI('online');
+        if (state.room && state.room.code && transport.role !== 'host') {
+          sendWS({
+            type: 'join_room',
+            clientId,
+            roomCode: state.room.code,
+            name: state.profile.name,
+            avatar: state.profile.avatar,
+            color: state.profile.color
+          });
+        }
+      };
+
+      transport.onMessage = (msg) => {
+        handleServerMessage(msg);
+      };
+
+      transport.onClose = () => {
+        state.connected = false;
+        setConnUI('offline');
+      };
+
+      transport.connect();
+      return;
+    }
+
+    connectWS();
+  }
+
+  function connectWS() {
+    if (state.ws && (state.ws.readyState === WebSocket.OPEN || state.ws.readyState === WebSocket.CONNECTING)) {
+      return;
+    }
+    setConnUI('connecting');
+    const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const ws = new WebSocket(`${proto}//${location.host}`);
+    state.ws = ws;
+
+    ws.onopen = () => {
+      state.connected = true;
+      setConnUI('online');
+      // Auto-rejoin if user was already inside a room
+      if (state.room && state.room.code) {
+        sendWS({
+          type: 'join_room',
+          clientId,
+          roomCode: state.room.code,
+          name: state.profile.name,
+          avatar: state.profile.avatar,
+          color: state.profile.color
+        });
+      }
+    };
+
+    ws.onmessage = (event) => {
+      let msg;
+      try {
+        msg = JSON.parse(event.data);
+      } catch {
+        return;
+      }
+      handleServerMessage(msg);
+    };
+
+    ws.onclose = () => {
+      state.connected = false;
+      setConnUI('offline');
+      clearTimeout(state.reconnectTimer);
+      state.reconnectTimer = setTimeout(connectWS, 1800);
+    };
+
+    ws.onerror = () => {
+      // onclose handles reconnect
+    };
+  }
+
+  // ==================== HOME SETUP ====================
+  function renderHomePickers() {
+    $('inputNickname').value = state.profile.name;
+    const preview = $('homeAvatarPreview');
+    preview.textContent = state.profile.avatar;
+    preview.style.backgroundColor = state.profile.color;
+
+    const avGrid = $('avatarPicker');
+    avGrid.innerHTML = '';
+    AVATARS.forEach((av) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `avatar-opt ${state.profile.avatar === av ? 'selected' : ''}`;
+      btn.textContent = av;
+      btn.onclick = () => {
+        state.profile.avatar = av;
+        saveProfile();
+        renderHomePickers();
+      };
+      avGrid.appendChild(btn);
+    });
+
+    const colorGrid = $('colorPicker');
+    colorGrid.innerHTML = '';
+    PLAYER_COLORS.forEach((c) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = `color-dot ${state.profile.color === c ? 'selected' : ''}`;
+      dot.style.backgroundColor = c;
+      dot.onclick = () => {
+        state.profile.color = c;
+        saveProfile();
+        renderHomePickers();
+      };
+      colorGrid.appendChild(dot);
+    });
+  }
+
+  function renderPalette() {
+    const wrap = $('paletteSwatches');
+    wrap.innerHTML = '';
+    PALETTE_COLORS.forEach((hex) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `swatch ${canvas.color.toUpperCase() === hex ? 'active' : ''}`;
+      btn.style.backgroundColor = hex;
+      btn.title = hex;
+      btn.onclick = () => {
+        canvas.setColor(hex);
+        if (canvas.tool === 'eraser') selectTool('brush');
+        renderPalette();
+      };
+      wrap.appendChild(btn);
+    });
+  }
+
+  function selectTool(tool) {
+    canvas.setTool(tool);
+    document.querySelectorAll('.tool-btn[data-tool]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.tool === tool);
+    });
+  }
+
+  async function loadCategories() {
+    if (state.mode === 'static') {
+      state.categories = window.DNGWords ? window.DNGWords.getCategoriesMeta() : [];
+      return;
+    }
+    try {
+      const res = await fetch('./api/categories');
+      const data = await res.json();
+      state.categories = data.categories || [];
+    } catch {
+      state.categories = window.DNGWords ? window.DNGWords.getCategoriesMeta() : [];
+    }
+  }
+
+  async function refreshPublicRooms() {
+    const container = $('publicRoomsList');
+    if (state.mode === 'static') {
+      container.innerHTML =
+        '<div class="empty-hint">🌐 GitHub Pages 纯静态联机模式已启用：点击左侧「创建房间」，再把邀请链接或 6 位房间号发给兄弟即可直接跨网联机！</div>';
+      return;
+    }
+    try {
+      const res = await fetch('./api/rooms');
+      const data = await res.json();
+      const list = data.rooms || [];
+      container.innerHTML = '';
+      if (list.length === 0) {
+        container.innerHTML = '<div class="empty-hint">暂无公开房间，快创建一个吧！</div>';
+        return;
+      }
+      list.forEach((r) => {
+        const row = document.createElement('div');
+        row.className = 'public-room-item';
+        const statusText = r.phase === 'lobby' ? '等待中' : '游戏中';
+        row.innerHTML = `
+          <div class="public-room-info">
+            <span>${r.hostAvatar}</span>
+            <div>
+              <div><strong>${escapeHtml(r.hostName)}</strong> 的房间 (<code>${r.code}</code>)</div>
+              <div class="muted-text">${r.playerCount}/${r.maxPlayers} 人 · ${r.rounds} 轮 · ${statusText}</div>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm">加入</button>
+        `;
+        row.querySelector('button').onclick = () => joinRoomByCode(r.code);
+        container.appendChild(row);
+      });
+    } catch {
+      // ignore
+    }
+  }
+
+  function getValidatedNickname() {
+    const val = $('inputNickname').value.trim();
+    if (val) {
+      state.profile.name = val.slice(0, 16);
+      saveProfile();
+      return state.profile.name;
+    }
+    const fallback = `兄弟${Math.floor(100 + Math.random() * 900)}`;
+    state.profile.name = fallback;
+    $('inputNickname').value = fallback;
+    saveProfile();
+    return fallback;
+  }
+
+  function createRoom() {
+    if (!state.connected) {
+      showToast('正在连接服务器，请稍候...', 'warn');
+      return;
+    }
+    const name = getValidatedNickname();
+    sendWS({
+      type: 'create_room',
+      clientId,
+      name,
+      avatar: state.profile.avatar,
+      color: state.profile.color,
+      settings: {
+        isPublic: $('homePublicToggle').checked
+      }
+    });
+  }
+
+  function joinRoomByCode(rawCode) {
+    if (!state.connected) {
+      showToast('正在连接服务器，请稍候...', 'warn');
+      return;
+    }
+    const code = String(rawCode || '').trim().toUpperCase();
+    if (code.length < 4) {
+      showToast('请输入完整的 6 位房间号', 'warn');
+      return;
+    }
+    const name = getValidatedNickname();
+    sendWS({
+      type: 'join_room',
+      clientId,
+      roomCode: code,
+      name,
+      avatar: state.profile.avatar,
+      color: state.profile.color
+    });
+  }
+
+  // ==================== SERVER MESSAGE HANDLER ====================
+  function handleServerMessage(msg) {
+    switch (msg.type) {
+      case 'error':
+        showToast(msg.message || '操作失败', 'warn');
+        break;
+
+      case 'room_joined':
+        state.room = msg.room;
+        state.drawerSecretWord = null;
+        $('chatMessages').innerHTML = '';
+        history.replaceState(null, '', `?room=${encodeURIComponent(msg.room.code)}`);
+        syncViewFromRoom();
+        break;
+
+      case 'room_state':
+        state.room = msg.room;
+        syncViewFromRoom();
+        break;
+
+      case 'phase_change':
+        state.room = msg.room;
+        if (msg.room.phase === 'choosing') {
+          state.drawerSecretWord = null;
+          state.drawerSecretCategory = '';
+          sound.playTurnStart();
+        }
+        syncViewFromRoom();
+        break;
+
+      case 'word_choices':
+        renderWordChoices(msg.choices || []);
+        break;
+
+      case 'drawer_word':
+        state.drawerSecretWord = msg.word;
+        state.drawerSecretCategory = msg.categoryLabel || '';
+        updateTopbarWordDisplay();
+        break;
+
+      case 'hint_update':
+        if (state.room) {
+          state.room.wordMask = msg.wordMask;
+          updateTopbarWordDisplay();
+        }
+        break;
+
+      case 'canvas_sync':
+        canvas.replayOps(msg.strokes || []);
+        break;
+
+      case 'draw_segment':
+        canvas.applyRemoteSegment(msg.segment);
+        break;
+
+      case 'draw_commit':
+        canvas.applyOp(msg.op);
+        break;
+
+      case 'chat_message':
+        appendChatMessage(msg);
+        break;
+
+      case 'close_guess':
+        sound.playCloseGuess();
+        appendChatMessage({
+          channel: 'close',
+          text: msg.message || '🔥 很接近了！再想想！'
+        });
+        break;
+
+      case 'player_guessed':
+        sound.playCorrect();
+        if (state.room) {
+          state.room.players = msg.players;
+          renderGamePlayers();
+        }
+        appendChatMessage({
+          channel: 'correct',
+          text: `🎉 ${msg.playerAvatar} ${msg.playerName} 猜对了！（+${msg.points} 分${msg.streak > 1 ? ` · 🔥${msg.streak}连胜` : ''}）`
+        });
+        break;
+
+      case 'reaction':
+        sound.playReaction();
+        spawnReactionBubble(msg.playerName, msg.text);
+        break;
+
+      case 'round_end':
+        sound.playRoundEnd();
+        if (state.room) {
+          state.room.phase = 'round_end';
+          state.room.players = msg.players;
+          state.room.phaseEndAt = msg.phaseEndAt;
+          state.room.wordMask = [...(msg.word || '')];
+        }
+        showRoundEndOverlay(msg);
+        renderGamePlayers();
+        updateTopbarWordDisplay();
+        canvas.setEnabled(false);
+        if (msg.requestSnapshot) {
+          try {
+            const imageData = canvas.exportSnapshot();
+            sendWS({ type: 'turn_snapshot', imageData });
+          } catch {
+            // ignore snapshot error
+          }
+        }
+        break;
+
+      case 'gallery_update':
+        if (views.gameover.classList.contains('active')) {
+          renderGallery(msg.gallery || []);
+        }
+        break;
+
+      case 'game_over':
+        sound.playVictory();
+        stopCountdown();
+        canvas.setEnabled(false);
+        if (state.room) state.room.phase = 'game_over';
+        renderGameOver(msg.players || [], msg.gallery || []);
+        showView('gameover');
+        break;
+
+      default:
+        break;
+    }
+  }
+
+  // ==================== VIEW SYNC ====================
+  function syncViewFromRoom() {
+    const room = state.room;
+    if (!room) {
+      showView('home');
+      refreshPublicRooms();
+      return;
+    }
+
+    if (room.phase === 'lobby') {
+      stopCountdown();
+      canvas.setEnabled(false);
+      renderLobby();
+      showView('lobby');
+      return;
+    }
+
+    if (room.phase === 'game_over') {
+      showView('gameover');
+      return;
+    }
+
+    // Active game stage: choosing | drawing | round_end
+    showView('game');
+    renderGameStage();
+  }
+
+  function renderLobby() {
+    const room = state.room;
+    const isHost = room.hostId === clientId;
+
+    $('lobbyRoomCode').textContent = room.code;
+    $('lobbyPlayerCount').textContent = room.players.length;
+
+    const minHint = $('lobbyMinHint');
+    if (room.players.length >= 2) {
+      minHint.textContent = '人数已齐，随时可以开局！';
+      minHint.classList.add('ready');
+    } else {
+      minHint.textContent = '再邀请 1 位好友即可开玩！';
+      minHint.classList.remove('ready');
+    }
+
+    const grid = $('lobbyPlayersGrid');
+    grid.innerHTML = '';
+    room.players.forEach((p) => {
+      const card = document.createElement('div');
+      card.className = `lobby-player-card ${p.online ? '' : 'offline'}`;
+      card.innerHTML = `
+        <div class="avatar-circle avatar-md" style="background-color:${p.color}">${escapeHtml(p.avatar)}</div>
+        <div class="lobby-player-meta">
+          <div class="lobby-player-name">${escapeHtml(p.name)}${p.id === clientId ? ' (你)' : ''}</div>
+          <div class="lobby-player-tag">${p.isHost ? '👑 房主' : p.online ? '在线准备' : '掉线重连中'}</div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+
+    if (state.mode === 'static') {
+      $('settingsRoleBadge').textContent = isHost ? '你是房主 · 请保持本标签页开启' : '仅房主可调整';
+    } else {
+      $('settingsRoleBadge').textContent = isHost ? '你是房主 · 可调整' : '仅房主可调整';
+    }
+
+    // Rounds buttons
+    document.querySelectorAll('#settingRoundsGroup .seg-btn').forEach((btn) => {
+      const val = Number(btn.dataset.rounds);
+      btn.classList.toggle('active', val === room.settings.rounds);
+      btn.disabled = !isHost;
+    });
+
+    // Time buttons
+    document.querySelectorAll('#settingTimeGroup .seg-btn').forEach((btn) => {
+      const val = Number(btn.dataset.time);
+      btn.classList.toggle('active', val === room.settings.drawTime);
+      btn.disabled = !isHost;
+    });
+
+    // Categories
+    const catWrap = $('settingCategories');
+    catWrap.innerHTML = '';
+    state.categories.forEach((cat) => {
+      const active = room.settings.categories.includes(cat.key);
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = `cat-pill ${active ? 'active' : ''}`;
+      pill.textContent = `${cat.icon} ${cat.label}`;
+      pill.disabled = !isHost;
+      pill.onclick = () => {
+        if (!isHost) return;
+        const current = new Set(room.settings.categories);
+        if (current.has(cat.key)) {
+          if (current.size === 1) {
+            showToast('至少保留一个内置词库分类', 'warn');
+            return;
+          }
+          current.delete(cat.key);
+        } else {
+          current.add(cat.key);
+        }
+        sendSettingsUpdate({ categories: [...current] });
+      };
+      catWrap.appendChild(pill);
+    });
+
+    const customArea = $('settingCustomWords');
+    if (document.activeElement !== customArea) {
+      customArea.value = (room.settings.customWords || []).join('\n');
+    }
+    customArea.disabled = !isHost;
+
+    $('settingCustomOnly').checked = Boolean(room.settings.customOnly);
+    $('settingCustomOnly').disabled = !isHost;
+
+    const publicToggle = $('settingPublic');
+    publicToggle.checked = Boolean(room.settings.isPublic);
+    publicToggle.disabled = !isHost;
+    if (publicToggle.closest('.setting-group')) {
+      publicToggle.closest('.setting-group').classList.toggle('hidden', state.mode === 'static');
+    }
+
+    const startBtn = $('btnStartGame');
+    startBtn.classList.toggle('hidden', !isHost);
+    startBtn.disabled = room.players.filter((p) => p.online).length < 2;
+    $('guestWaitText').classList.toggle('hidden', isHost);
+  }
+
+  function sendSettingsUpdate(partial) {
+    if (!state.room || state.room.hostId !== clientId) return;
+    sendWS({
+      type: 'update_settings',
+      settings: {
+        ...state.room.settings,
+        ...partial
+      }
+    });
+  }
+
+  function renderGameStage() {
+    const room = state.room;
+    const isDrawer = room.drawerId === clientId;
+
+    $('gameRoundPill').textContent = `第 ${room.round}/${room.totalRounds} 轮`;
+    $('gameRoomBadge').textContent = room.code;
+
+    renderGamePlayers();
+    updateTopbarWordDisplay();
+    startCountdown();
+
+    // Overlays & Tools visibility
+    const showChoice = room.phase === 'choosing' && isDrawer;
+    const showWaiting = room.phase === 'choosing' && !isDrawer;
+    const showRoundEnd = room.phase === 'round_end';
+
+    $('overlayWordChoice').classList.toggle('hidden', !showChoice);
+    $('overlayWaitingChoice').classList.toggle('hidden', !showWaiting);
+    $('overlayRoundEnd').classList.toggle('hidden', !showRoundEnd);
+
+    if (showWaiting) {
+      const drawer = room.players.find((p) => p.id === room.drawerId);
+      $('waitingDrawerText').textContent = `等待 ${drawer ? drawer.name : '画手'} 选题中...`;
+    }
+
+    const canDraw = room.phase === 'drawing' && isDrawer;
+    canvas.setEnabled(canDraw);
+    $('drawerToolbar').classList.toggle('hidden', !canDraw);
+    $('guesserReactionBar').classList.toggle('hidden', isDrawer || room.phase !== 'drawing');
+
+    const chatInput = $('chatInput');
+    if (isDrawer && room.phase === 'drawing') {
+      chatInput.placeholder = '你是画家，可以闲聊（勿剧透答案）';
+    } else {
+      chatInput.placeholder = '输入你的答案或聊天...';
+    }
+  }
+
+  function renderGamePlayers() {
+    const room = state.room;
+    if (!room) return;
+    const list = $('gamePlayersList');
+    list.innerHTML = '';
+
+    const sorted = [...room.players].sort((a, b) => b.score - a.score);
+    sorted.forEach((p, idx) => {
+      const row = document.createElement('div');
+      row.className = [
+        'game-player-row',
+        p.isDrawer ? 'is-drawer' : '',
+        p.guessed ? 'is-guessed' : '',
+        p.online ? '' : 'offline'
+      ].filter(Boolean).join(' ');
+
+      const badges = [];
+      if (p.isDrawer) badges.push('✏️');
+      if (p.guessed) badges.push('✅');
+      if (p.streak >= 2) badges.push(`🔥${p.streak}`);
+
+      row.innerHTML = `
+        <div class="avatar-circle avatar-sm" style="background-color:${p.color}">${escapeHtml(p.avatar)}</div>
+        <div class="gp-info">
+          <div class="gp-name">#${idx + 1} ${escapeHtml(p.name)}${p.id === clientId ? ' (你)' : ''}</div>
+          <div class="gp-score">${p.score} 分</div>
+        </div>
+        <div class="gp-badges">${badges.join(' ')}</div>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  function updateTopbarWordDisplay() {
+    const room = state.room;
+    if (!room) return;
+    const isDrawer = room.drawerId === clientId;
+
+    if (room.phase === 'choosing') {
+      $('wordCategoryTag').textContent = '选题阶段';
+      $('wordDisplay').textContent = isDrawer ? '请选择题目' : '准备猜词...';
+      return;
+    }
+
+    if (room.phase === 'drawing') {
+      if (isDrawer && state.drawerSecretWord) {
+        $('wordCategoryTag').textContent = `你的题目 · ${state.drawerSecretCategory}`;
+        $('wordDisplay').textContent = state.drawerSecretWord;
+      } else {
+        $('wordCategoryTag').textContent = `${room.categoryLabel || '猜词中'} · ${room.wordLength} 个字`;
+        $('wordDisplay').textContent = (room.wordMask || []).join(' ');
+      }
+      return;
+    }
+
+    if (room.phase === 'round_end') {
+      $('wordCategoryTag').textContent = room.categoryLabel || '本轮答案';
+      $('wordDisplay').textContent = (room.wordMask || []).join('');
+    }
+  }
+
+  function renderWordChoices(choices) {
+    const wrap = $('wordChoicesList');
+    wrap.innerHTML = '';
+    choices.forEach((c, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-card-btn';
+      btn.innerHTML = `
+        <span class="choice-word">${escapeHtml(c.word)}</span>
+        <span class="choice-cat">${escapeHtml(c.categoryLabel || '')}</span>
+      `;
+      btn.onclick = () => {
+        sendWS({ type: 'select_word', index: idx });
+      };
+      wrap.appendChild(btn);
+    });
+  }
+
+  function showRoundEndOverlay(msg) {
+    $('overlayWordChoice').classList.add('hidden');
+    $('overlayWaitingChoice').classList.add('hidden');
+    $('overlayRoundEnd').classList.remove('hidden');
+
+    const reasonMap = {
+      all_guessed: '🎉 全员猜中！',
+      timeout: '⏰ 时间到！',
+      drawer_left: '🚪 画家离开，本轮结束'
+    };
+    $('roundEndReason').textContent = reasonMap[msg.reason] || '本轮结束';
+    $('roundEndWord').textContent = msg.word || '----';
+
+    const scoresBox = $('roundEndScores');
+    scoresBox.innerHTML = '';
+    const turnScores = msg.turnScores || {};
+    (msg.players || []).forEach((p) => {
+      const gained = turnScores[p.id] || 0;
+      const row = document.createElement('div');
+      row.className = 'round-score-row';
+      row.innerHTML = `
+        <span>${escapeHtml(p.avatar)} ${escapeHtml(p.name)}</span>
+        <span class="round-score-plus">${gained > 0 ? `+${gained} 分` : '+0 分'}</span>
+      `;
+      scoresBox.appendChild(row);
+    });
+  }
+
+  function startCountdown() {
+    stopCountdown();
+    state.lastTickSecond = null;
+
+    const update = () => {
+      const room = state.room;
+      if (!room || !room.phaseEndAt) {
+        $('gameTimerVal').textContent = '--';
+        $('gameTimerPill').classList.remove('urgent');
+        return;
+      }
+      const left = Math.max(0, Math.ceil((room.phaseEndAt - Date.now()) / 1000));
+      $('gameTimerVal').textContent = String(left);
+      const urgent = room.phase === 'drawing' && left > 0 && left <= 10;
+      $('gameTimerPill').classList.toggle('urgent', urgent);
+
+      if (room.phase === 'choosing') {
+        $('choiceCountdownText').textContent = `请在 ${left} 秒内选择`;
+      }
+      if (urgent && state.lastTickSecond !== left) {
+        state.lastTickSecond = left;
+        sound.playTick();
+      }
+    };
+
+    update();
+    state.countdownInterval = setInterval(update, 250);
+  }
+
+  function stopCountdown() {
+    if (state.countdownInterval) {
+      clearInterval(state.countdownInterval);
+      state.countdownInterval = null;
+    }
+  }
+
+  function appendChatMessage(msg) {
+    const box = $('chatMessages');
+    const div = document.createElement('div');
+    div.className = `chat-msg ${msg.channel || 'normal'}`;
+
+    if (msg.channel === 'system' || msg.channel === 'correct' || msg.channel === 'close') {
+      div.textContent = msg.text;
+    } else {
+      const prefix = msg.channel === 'guessed' ? '[已猜对悄悄话] ' : '';
+      const author = document.createElement('span');
+      author.className = 'chat-author';
+      author.style.color = msg.playerColor || '#1F2430';
+      author.textContent = `${prefix}${msg.playerAvatar || ''} ${msg.playerName || '玩家'}:`;
+      div.appendChild(author);
+      div.appendChild(document.createTextNode(msg.text));
+    }
+
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function spawnReactionBubble(playerName, text) {
+    const overlay = $('reactionOverlay');
+    const bubble = document.createElement('div');
+    bubble.className = 'reaction-bubble';
+    bubble.style.left = `${12 + Math.random() * 68}%`;
+    bubble.textContent = `${playerName}: ${text}`;
+    overlay.appendChild(bubble);
+    setTimeout(() => bubble.remove(), 2200);
+  }
+
+  // ==================== GAME OVER & GALLERY ====================
+  function renderGameOver(players, gallery) {
+    const podium = $('podiumGrid');
+    podium.innerHTML = '';
+    const medals = ['🥇', '🥈', '🥉'];
+
+    players.slice(0, 3).forEach((p, idx) => {
+      const card = document.createElement('div');
+      card.className = `podium-card rank-${idx + 1}`;
+      card.innerHTML = `
+        <div class="podium-medal">${medals[idx]}</div>
+        <div class="avatar-circle avatar-md" style="background-color:${p.color}; margin: 6px auto 0;">${escapeHtml(p.avatar)}</div>
+        <div class="podium-name">${escapeHtml(p.name)}</div>
+        <div class="podium-score">${p.score} 分</div>
+      `;
+      podium.appendChild(card);
+    });
+
+    const full = $('fullStandings');
+    full.innerHTML = '';
+    players.forEach((p, idx) => {
+      const row = document.createElement('div');
+      row.className = 'standing-row';
+      row.innerHTML = `
+        <span>#${idx + 1} ${escapeHtml(p.avatar)} ${escapeHtml(p.name)}</span>
+        <span>${p.score} 分</span>
+      `;
+      full.appendChild(row);
+    });
+
+    const isHost = state.room && state.room.hostId === clientId;
+    $('btnPlayAgain').classList.toggle('hidden', !isHost);
+    $('waitHostReplay').classList.toggle('hidden', isHost);
+
+    renderGallery(gallery);
+  }
+
+  function renderGallery(gallery) {
+    const grid = $('galleryGrid');
+    grid.innerHTML = '';
+    if (!gallery || gallery.length === 0) {
+      grid.innerHTML = '<div class="empty-hint">本局暂未保留画作快照</div>';
+      return;
+    }
+
+    gallery.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'gallery-item';
+
+      if (item.imageData) {
+        const img = document.createElement('img');
+        img.className = 'gallery-img';
+        img.src = item.imageData;
+        img.alt = item.word;
+        card.appendChild(img);
+      } else {
+        const ph = document.createElement('div');
+        ph.className = 'gallery-placeholder';
+        ph.textContent = '快照生成中...';
+        card.appendChild(ph);
+      }
+
+      const meta = document.createElement('div');
+      meta.className = 'gallery-meta';
+      meta.innerHTML = `
+        <div>
+          <div class="gallery-word">${escapeHtml(item.word)}</div>
+          <div class="gallery-artist">第${item.round}轮 · ${escapeHtml(item.drawerAvatar)} ${escapeHtml(item.drawerName)}</div>
+        </div>
+      `;
+
+      if (item.imageData) {
+        const dlBtn = document.createElement('button');
+        dlBtn.type = 'button';
+        dlBtn.className = 'btn btn-ghost btn-sm';
+        dlBtn.textContent = '💾 保存';
+        dlBtn.onclick = () => {
+          const a = document.createElement('a');
+          a.href = item.imageData;
+          a.download = `画猜兄弟-${item.word}-${idx + 1}.png`;
+          a.click();
+        };
+        meta.appendChild(dlBtn);
+      }
+
+      card.appendChild(meta);
+      grid.appendChild(card);
+    });
+  }
+
+  function leaveRoom() {
+    sendWS({ type: 'leave_room' });
+    state.room = null;
+    state.drawerSecretWord = null;
+    stopCountdown();
+    canvas.setEnabled(false);
+    history.replaceState(null, '', window.location.pathname);
+    showView('home');
+    refreshPublicRooms();
+  }
+
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // ==================== DOM EVENT BINDINGS ====================
+  function bindUIEvents() {
+    $('inputNickname').addEventListener('input', (e) => {
+      state.profile.name = e.target.value.slice(0, 16);
+      saveProfile();
+    });
+
+    $('btnCreateRoom').onclick = createRoom;
+    $('btnJoinRoom').onclick = () => joinRoomByCode($('inputRoomCode').value);
+    $('inputRoomCode').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') joinRoomByCode($('inputRoomCode').value);
+    });
+    $('btnRefreshRooms').onclick = refreshPublicRooms;
+
+    $('btnCopyCode').onclick = () => {
+      if (state.room) copyText(state.room.code, `已复制房间号 ${state.room.code}`);
+    };
+    const copyInviteHandler = () => {
+      if (state.room) copyText(getInviteUrl(state.room.code), '已复制邀请链接，快发给你的兄弟吧！');
+    };
+    $('btnCopyInvite').onclick = copyInviteHandler;
+    $('btnGameInvite').onclick = copyInviteHandler;
+
+    const muteHandler = () => {
+      sound.toggleMute();
+      updateMuteButtons();
+    };
+    $('btnLobbyMute').onclick = muteHandler;
+    $('btnGameMute').onclick = muteHandler;
+
+    $('btnLeaveLobby').onclick = leaveRoom;
+    $('btnLeaveGame').onclick = leaveRoom;
+    $('btnGameOverLeave').onclick = leaveRoom;
+
+    // Lobby Settings
+    document.querySelectorAll('#settingRoundsGroup .seg-btn').forEach((btn) => {
+      btn.onclick = () => sendSettingsUpdate({ rounds: Number(btn.dataset.rounds) });
+    });
+    document.querySelectorAll('#settingTimeGroup .seg-btn').forEach((btn) => {
+      btn.onclick = () => sendSettingsUpdate({ drawTime: Number(btn.dataset.time) });
+    });
+    $('settingCustomWords').addEventListener('change', (e) => {
+      const words = e.target.value
+        .split(/[\n,，、]+/)
+        .map((w) => w.trim())
+        .filter(Boolean);
+      sendSettingsUpdate({ customWords: words });
+    });
+    $('settingCustomOnly').addEventListener('change', (e) => {
+      sendSettingsUpdate({ customOnly: e.target.checked });
+    });
+    $('settingPublic').addEventListener('change', (e) => {
+      sendSettingsUpdate({ isPublic: e.target.checked });
+    });
+
+    $('btnStartGame').onclick = () => sendWS({ type: 'start_game' });
+    $('btnPlayAgain').onclick = () => sendWS({ type: 'play_again' });
+
+    // Toolbar
+    document.querySelectorAll('.tool-btn[data-tool]').forEach((btn) => {
+      btn.onclick = () => selectTool(btn.dataset.tool);
+    });
+    document.querySelectorAll('.size-btn[data-size]').forEach((btn) => {
+      btn.onclick = () => {
+        const size = Number(btn.dataset.size);
+        canvas.setSize(size);
+        document.querySelectorAll('.size-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      };
+    });
+    $('inputCustomColor').addEventListener('input', (e) => {
+      canvas.setColor(e.target.value);
+      if (canvas.tool === 'eraser') selectTool('brush');
+      renderPalette();
+    });
+    $('btnUndo').onclick = () => sendWS({ type: 'draw_undo' });
+    $('btnClear').onclick = () => {
+      canvas.clearLocal();
+      sendWS({ type: 'draw_commit', op: { kind: 'clear' } });
+    };
+
+    // Reactions
+    document.querySelectorAll('.react-btn[data-react]').forEach((btn) => {
+      btn.onclick = () => {
+        sendWS({ type: 'reaction', key: btn.dataset.react });
+      };
+    });
+
+    // Chat & Guess
+    $('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = $('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+      sendWS({ type: 'chat_guess', text });
+      input.value = '';
+    });
+
+    // Keyboard shortcuts while drawing
+    window.addEventListener('keydown', (e) => {
+      const tag = document.activeElement && document.activeElement.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+      if (!state.room || state.room.phase !== 'drawing' || state.room.drawerId !== clientId) return;
+
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        sendWS({ type: 'draw_undo' });
+      } else if (e.key.toLowerCase() === 'b') {
+        selectTool('brush');
+      } else if (e.key.toLowerCase() === 'e') {
+        selectTool('eraser');
+      } else if (e.key.toLowerCase() === 'f') {
+        selectTool('fill');
+      } else if (e.key === '[' || e.key === ']') {
+        const sizes = [3, 6, 12, 22, 36];
+        const idx = sizes.indexOf(canvas.size);
+        const nextIdx = e.key === ']'
+          ? Math.min(sizes.length - 1, (idx === -1 ? 1 : idx) + 1)
+          : Math.max(0, (idx === -1 ? 1 : idx) - 1);
+        canvas.setSize(sizes[nextIdx]);
+        document.querySelectorAll('.size-btn').forEach((b) => {
+          b.classList.toggle('active', Number(b.dataset.size) === sizes[nextIdx]);
+        });
+      }
+    });
+  }
+
+  // ==================== BOOTSTRAP ====================
+  async function init() {
+    renderHomePickers();
+    renderPalette();
+    updateMuteButtons();
+    bindUIEvents();
+
+    state.mode = await detectServerMode();
+    if (state.mode === 'static') {
+      const homePublicWrap = $('homePublicToggle').closest('.inline-options');
+      if (homePublicWrap) homePublicWrap.classList.add('hidden');
+      $('btnRefreshRooms').classList.add('hidden');
+    }
+
+    await loadCategories();
+    await refreshPublicRooms();
+    connectTransport();
+
+    window.addEventListener('beforeunload', () => {
+      if (state.room) {
+        sendWS({ type: 'leave_room' });
+      }
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const roomParam = params.get('room');
+    if (roomParam) {
+      $('inputRoomCode').value = roomParam.trim().toUpperCase().slice(0, 6);
+    }
+  }
+
+  init();
+})();
+
+</script>
+</body>
+</html>
